@@ -50,6 +50,15 @@ A ROS 2 Jazzy package in Python. The algorithms live in a plain library, and the
 - [ ] **3. Experiments.** All conditions and noise models, statistics, figures, an animation of one run, hypotheses checked one by one.
 - [ ] **4. Report.** Four-page report in `paper/`, final README, every number checked against the result files.
 
+## Working rules
+
+- Every number in the README and the report comes from a script in this repository. Raw results are stored in `results/` as CSV or JSON, with seeds and settings.
+- Settings are chosen on training or development conditions, never on test conditions, and baselines are tuned with the same care as the proposed method.
+- Negative results and wrong hypotheses are reported like any other result. If the plan has to change, it is changed here, with the reason.
+- `docs/log.md` is the lab log: short dated entries with what was done, the main numbers, decisions and open problems.
+- `ruff` and the tests pass on every commit. Large jobs save partial results and can resume.
+- The report cites the works in `docs/references.bib`.
+
 ## Known limits
 
 Rendered images are simpler than real ones, marker positions are assumed to be known, and the robot moves on a plane.
