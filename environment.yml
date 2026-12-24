@@ -1,0 +1,13 @@
+name: ros2-noise
+channels:
+  - conda-forge
+  - robostack-jazzy
+  - nodefaults
+dependencies:
+  - python=3.12
+  - ros-jazzy-ros-base
+  - numpy
+  - scipy
+  - opencv=4
+  - pytest
+  - ruff
