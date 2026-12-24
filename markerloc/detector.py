@@ -29,6 +29,9 @@ class Detection:
 def _parameters():
     parameters = cv2.aruco.DetectorParameters()
     parameters.cornerRefinementMethod = cv2.aruco.CORNER_REFINE_SUBPIX
+    # The default (0.125) groups the black square with the edge of its white
+    # margin and then misses some sharp, well placed markers.
+    parameters.minMarkerDistanceRate = 0.05
     return parameters
 
 
@@ -40,7 +43,8 @@ def solve_pose(corners, camera, size=MARKER_SIZE):
 
     A square has two poses that explain its corners almost equally well. Markers
     hang vertically and the camera is level, so when the errors are close the
-    solution with the more level normal is taken.
+    solution with the more level normal is taken. Returns None if neither
+    solution is a number.
     """
     half = size / 2.0
     points = np.array(
@@ -55,6 +59,10 @@ def solve_pose(corners, camera, size=MARKER_SIZE):
         error = np.sqrt(np.mean(np.sum((projected[:, 0] - corners) ** 2, axis=1)))
         rotation, _ = cv2.Rodrigues(rvec)
         solutions.append((float(error), rotation, tvec.ravel()))
+    # The solver can return a solution full of NaN next to a good one.
+    solutions = [s for s in solutions if np.isfinite(s[0])]
+    if not solutions:
+        return None
     best = min(s[0] for s in solutions)
     close = [s for s in solutions if s[0] <= 2.0 * best + 0.1]
     # The camera's y axis is vertical, so a level normal has a small y part.
@@ -87,7 +95,10 @@ def detect(image, camera, known_ids=None, size=MARKER_SIZE):
         if known_ids is not None and marker_id not in known_ids:
             continue
         corners = corners.reshape(4, 2).astype(float)
-        rotation, t, error = solve_pose(corners, camera, size)
+        pose = solve_pose(corners, camera, size)
+        if pose is None:
+            continue
+        rotation, t, error = pose
         normal = rotation[:, 2]
         distance = float(np.linalg.norm(t))
         view = float(np.arccos(np.clip(-normal @ t / distance, -1.0, 1.0)))

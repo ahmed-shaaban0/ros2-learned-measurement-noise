@@ -53,11 +53,11 @@ def render_background(room, camera, pose):
     first = np.where(axis == 0, hit[..., 1], hit[..., 0])
     second = np.where(axis == 2, hit[..., 1], hit[..., 2])
     rng = np.random.default_rng(room.texture_seed)
+    # Padded by wrapping around, so that the texture repeats without a seam.
+    blotches = np.pad(rng.uniform(-22, 22, (32, 32)), 2, mode="wrap")
     texture = cv2.resize(
-        rng.uniform(-22, 22, (32, 32)).astype(np.float32),
-        (256, 256),
-        interpolation=cv2.INTER_CUBIC,
-    )
+        blotches.astype(np.float32), (288, 288), interpolation=cv2.INTER_CUBIC
+    )[16:-16, 16:-16]
     column = (first * 40).astype(int) % 256
     row = (second * 40 + face * 41).astype(int) % 256
     shade = np.array([150, 135, 165, 120, 85, 190], dtype=np.float32)

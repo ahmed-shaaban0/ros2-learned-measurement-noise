@@ -1,3 +1,4 @@
+import cv2
 import numpy as np
 
 from markerloc.detector import FEATURES, detect
@@ -45,3 +46,24 @@ def test_features_follow_distance_blur_and_light():
 def test_unknown_markers_are_ignored():
     image = render(ROOM, CAMERA, (1.2, 2.0, np.pi), Condition(), np.random.default_rng(0))
     assert detect(image, CAMERA, known_ids={1, 2}) == []
+
+
+def test_a_nan_solution_from_the_solver_is_skipped(monkeypatch):
+    real = cv2.solvePnPGeneric
+
+    def with_nan_first(*args, **kwargs):
+        ok, rvecs, tvecs, errors = real(*args, **kwargs)
+        nan = np.full((3, 1), np.nan)
+        return ok, (nan, rvecs[0]), (nan, tvecs[0]), errors
+
+    monkeypatch.setattr(cv2, "solvePnPGeneric", with_nan_first)
+    (detection,) = shot((1.2, 2.0, np.pi))
+    assert np.all(np.isfinite(detection.z))
+
+
+def test_a_marker_grouped_with_its_margin_by_default_settings_is_found():
+    marker = Marker(6, 0.0, 2.039, 0.494, 0.0)
+    room = Room(5.0, 4.0, (marker,))
+    pose = (3.145, 3.307, -2.251)
+    image = render(room, CAMERA, pose, Condition(), np.random.default_rng(0))
+    assert [d.id for d in detect(image, CAMERA)] == [6]
