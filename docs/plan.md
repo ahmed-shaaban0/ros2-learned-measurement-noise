@@ -45,7 +45,7 @@ A ROS 2 Jazzy package in Python. The algorithms live in a plain library, and the
 
 ## Milestones
 
-- [ ] **1. Simulator and filter.** Rendering, robot and odometry model, marker detection, Kalman filter with fixed noise, tests (projection against OpenCV, filter Jacobians against finite differences, filter consistency when the noise is known), continuous integration.
+- [x] **1. Simulator and filter.** Rendering, robot and odometry model, marker detection, Kalman filter with fixed noise, tests (projection against OpenCV, filter Jacobians against finite differences, filter consistency when the noise is known), continuous integration.
 - [ ] **2. ROS 2 and the learned noise.** The four nodes, launch file, a build and launch test in continuous integration with the official ROS image, data set of detection errors, the network and the analytic model, first comparison.
 - [ ] **3. Experiments.** All conditions and noise models, statistics, figures, an animation of one run, hypotheses checked one by one.
 - [ ] **4. Report.** Four-page report in `paper/`, final README, every number checked against the result files.

@@ -65,6 +65,8 @@ Measured on 2026-12-24 with 4 CPU cores, 16 GB of RAM and no GPU. Both installs 
 | Environment alone | 2.4 GB |
 | Environment and package cache together | 3.4 GB |
 
+Matplotlib was added to `environment.yml` after these measurements, so the environment is now somewhat larger.
+
 The time depends mostly on the network. Files are shared between the environment and the cache, so their sizes do not add up. `micromamba clean --all --yes` removes cached files that are no longer needed.
 
 The machine used already had `curl`, `bzip2`, `tar` and the certificates, so the `apt-get` line above was not run there.
