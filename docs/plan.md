@@ -1,0 +1,55 @@
+# Research plan: when should a robot trust its camera?
+
+## Question
+
+A mobile robot combines wheel odometry with camera measurements of known markers in an extended Kalman filter. The filter has to be told how wrong each measurement may be. Most systems use one fixed number, although a far, blurred or tilted marker is much worse than a near and sharp one. **Does a small network that predicts the error of each detection give better localisation and a more honest filter, and does it still help in conditions it was not trained on?**
+
+## Hypotheses (written before any experiment)
+
+- **H1.** Predicted noise gives a lower position error than the best fixed noise, and the gain is largest when conditions change during the run.
+- **H2.** An analytic model based on distance and viewing angle (Adámek et al., 2023) gets most of the gain in clean images, but not under blur or low light, which it cannot see.
+- **H3.** The filter with predicted noise is better calibrated: its 95 % ellipse contains the true position close to 95 % of the time.
+- **H4.** Under conditions much worse than in training, the network becomes overconfident. A gate on the innovation limits the damage.
+
+A hypothesis that turns out wrong is reported as wrong.
+
+## System
+
+A ROS 2 Jazzy package in Python. The algorithms live in a plain library, and the nodes are thin wrappers around it, so thousands of runs can be done faster than real time without ROS, and a test shows that both ways give the same estimate.
+
+| Node | Job |
+|---|---|
+| `simulator` | Differential-drive robot in a room with ArUco markers on the walls. Publishes wheel odometry with slip, camera images and the true pose. |
+| `detector` | Finds markers with OpenCV, solves for the pose, computes image features, attaches the predicted noise. |
+| `localizer` | Extended Kalman filter on (x, y, heading). Publishes the pose, its covariance and the transform. |
+| `evaluator` | Compares the estimate with the true pose and writes the metrics. |
+
+- **Images** are rendered by projecting the marker textures, with motion blur from the robot's real turning speed and exposure time, low light, sensor noise, and partial occlusion.
+- **Launch file** with parameters for the condition and the noise model, an RViz layout, and a recorded bag for a quick demo.
+
+## Noise models
+
+1. **Fixed**, tuned by grid search on the training conditions.
+2. **Fixed with a chi-square gate** on the innovation.
+3. **Analytic:** a function of distance and viewing angle fitted to the training data.
+4. **Learned:** a small network from the detection's features (size in pixels, viewing angle, sharpness, contrast, reprojection error, distance) to the variances of range, bearing and relative heading, trained with the Gaussian likelihood.
+5. **Learned with the gate.**
+6. **Oracle:** the true error statistics of each condition, as an upper bound.
+
+## Evaluation
+
+- Training on clean images with mild blur and light changes. Testing in new rooms, in the same conditions and in harder ones: strong blur, darkness, occlusion, a wrong focal length, and a mix that changes during the run.
+- 50 random routes per condition, the same routes and noise seeds for every model, five training seeds for the network.
+- Metrics: position and heading error (root mean square), worst error, coverage of the 95 % ellipse, normalised estimation error squared, share of runs that get lost (over 0.5 m).
+- 95 % bootstrap intervals over routes, paired by route.
+
+## Milestones
+
+- [ ] **1. Simulator and filter.** Rendering, robot and odometry model, marker detection, Kalman filter with fixed noise, tests (projection against OpenCV, filter Jacobians against finite differences, filter consistency when the noise is known), continuous integration.
+- [ ] **2. ROS 2 and the learned noise.** The four nodes, launch file, a build and launch test in continuous integration with the official ROS image, data set of detection errors, the network and the analytic model, first comparison.
+- [ ] **3. Experiments.** All conditions and noise models, statistics, figures, an animation of one run, hypotheses checked one by one.
+- [ ] **4. Report.** Four-page report in `paper/`, final README, every number checked against the result files.
+
+## Known limits
+
+Rendered images are simpler than real ones, marker positions are assumed to be known, and the robot moves on a plane.
