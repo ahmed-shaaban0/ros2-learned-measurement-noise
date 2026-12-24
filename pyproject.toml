@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "markerloc"
+version = "0.1.0"
+description = "Marker-based localisation of a mobile robot in a simulated room"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.12"
+dependencies = ["numpy", "scipy", "opencv-python-headless>=4.8,<5"]
+
+[project.optional-dependencies]
+test = ["pytest", "ruff"]
+figures = ["matplotlib"]
+
+[tool.setuptools]
+packages = ["markerloc"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 90
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
