@@ -1,0 +1,68 @@
+{
+ "settings": {
+  "features": [
+   "size_px",
+   "view_angle",
+   "sharpness",
+   "contrast",
+   "reprojection_error",
+   "distance"
+  ],
+  "train_seeds": [
+   10000,
+   10120
+  ],
+  "validation_seeds": [
+   11000,
+   11020
+  ],
+  "development_seeds": [
+   1000,
+   1020
+  ],
+  "network_seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ]
+ },
+ "train_detections": 83040,
+ "validation_detections": 13734,
+ "fixed_tuning": {
+  "std": {
+   "range_std": 0.06463400414602019,
+   "bearing_std": 0.00025059116772457467,
+   "heading_std": 0.1334178157876024
+  },
+  "position_rmse_m": 0.00768774051642261,
+  "at_edge_of_grid": []
+ },
+ "fixed_gate_tuning": {
+  "std": {
+   "range_std": 0.06463400414602019,
+   "bearing_std": 0.00025059116772457467,
+   "heading_std": 0.1334178157876024
+  },
+  "position_rmse_m": 0.00793385925334542,
+  "at_edge_of_grid": []
+ },
+ "fixed_likelihood_std": {
+  "range_std": 0.06016705169662698,
+  "bearing_std": 0.00035652800971284663,
+  "heading_std": 0.16948808124478248
+ },
+ "validation_loss": {
+  "fixed": -3.5817100837847624,
+  "fixed_likelihood": -3.6657935501688312,
+  "analytic": -3.9520387170395312,
+  "learned": [
+   -4.770825031020536,
+   -4.759347082454939,
+   -4.759419716385173,
+   -4.758630167773584,
+   -4.765674551120818
+  ]
+ }
+}

@@ -25,7 +25,9 @@ class Condition:
 def marker_texture(marker_id):
     """The marker with its white margin, as an 8-bit image."""
     side = 6 * CELL_PX
-    image = cv2.aruco.generateImageMarker(DICTIONARY, marker_id, side)
+    # OpenCV before 4.7, as shipped with Ubuntu 24.04, has another name for this.
+    draw = getattr(cv2.aruco, "generateImageMarker", None) or cv2.aruco.drawMarker
+    image = draw(DICTIONARY, marker_id, side)
     return cv2.copyMakeBorder(
         image, CELL_PX, CELL_PX, CELL_PX, CELL_PX, cv2.BORDER_CONSTANT, value=255
     )

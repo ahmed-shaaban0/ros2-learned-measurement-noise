@@ -36,34 +36,66 @@ class Recording:
     start: np.ndarray  # initial estimate of the filter
 
 
-def record(seed, condition=None, duration=60.0, camera=None, odometry=None):
-    """Simulate one run. The same seed gives the same room, route and noise."""
-    condition = condition or Condition()
-    camera = camera or Camera()
+@dataclass(frozen=True)
+class World:
+    """Everything about a run except its images."""
+
+    room: Room
+    wheel_base: float
+    poses: np.ndarray  # true poses (N + 1, 3)
+    readings: np.ndarray  # wheel odometry (N, 2)
+    start: np.ndarray  # initial estimate of the filter
+    image_seeds: dict  # step number -> seed of the image taken there
+
+
+def make_world(seed, duration=60.0, odometry=None):
+    """Room, route and wheel readings of one run, all set by the seed."""
     odometry = odometry or Odometry()
     seeds = np.random.SeedSequence(seed).spawn(5)
     room_rng, route_rng, wheel_rng, start_rng = map(np.random.default_rng, seeds[:4])
     room = random_room(room_rng)
     poses, wheels = drive(room, route_rng, duration, odometry)
     readings = odometry.read(wheels, wheel_rng)
-    known = {marker.id for marker in room.markers}
-
     steps = range(CAMERA_EVERY, len(wheels) + 1, CAMERA_EVERY)
-    frames = {}
-    for step, image_seed in zip(steps, seeds[4].spawn(len(steps)), strict=True):
-        turn_rate = wrap(poses[step, 2] - poses[step - 1, 2]) / DT
-        image = render(
-            room,
-            camera,
-            poses[step],
-            condition,
-            np.random.default_rng(image_seed),
-            turn_rate,
-        )
-        frames[step] = detect(image, camera, known)
-
+    image_seeds = dict(zip(steps, seeds[4].spawn(len(steps)), strict=True))
     start = poses[0] + start_rng.normal(0.0, INITIAL_STD)
-    return Recording(room, camera, odometry.wheel_base, poses, readings, frames, start)
+    return World(room, odometry.wheel_base, poses, readings, start, image_seeds)
+
+
+def camera_image(world, step, condition, camera):
+    """The image the robot takes at one step."""
+    turn_rate = wrap(world.poses[step, 2] - world.poses[step - 1, 2]) / DT
+    rng = np.random.default_rng(world.image_seeds[step])
+    return render(world.room, camera, world.poses[step], condition, rng, turn_rate)
+
+
+def record(
+    seed, condition=None, duration=60.0, camera=None, odometry=None, true_camera=None
+):
+    """Simulate one run. The same seed gives the same room, route and noise.
+
+    condition is a Condition or a function from the step number to one.
+    true_camera takes the images if it differs from the camera that the robot
+    assumes (a wrong calibration).
+    """
+    condition = condition or Condition()
+    camera = camera or Camera()
+    true_camera = true_camera or camera
+    world = make_world(seed, duration, odometry)
+    known = {marker.id for marker in world.room.markers}
+    frames = {}
+    for step in world.image_seeds:
+        now = condition(step) if callable(condition) else condition
+        frames[step] = detect(camera_image(world, step, now, true_camera), camera, known)
+    return Recording(
+        world.room,
+        camera,
+        world.wheel_base,
+        world.poses,
+        world.readings,
+        frames,
+        world.start,
+    )
 
 
 def run_filter(recording, noise=None, gate=None):

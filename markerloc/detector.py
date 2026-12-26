@@ -27,7 +27,9 @@ class Detection:
 
 
 def _parameters():
-    parameters = cv2.aruco.DetectorParameters()
+    # OpenCV before 4.7 makes the parameters with a function of another name.
+    make = getattr(cv2.aruco, "DetectorParameters_create", None)
+    parameters = make() if make else cv2.aruco.DetectorParameters()
     parameters.cornerRefinementMethod = cv2.aruco.CORNER_REFINE_SUBPIX
     # The default (0.125) groups the black square with the edge of its white
     # margin and then misses some sharp, well placed markers.
@@ -35,7 +37,17 @@ def _parameters():
     return parameters
 
 
-DETECTOR = cv2.aruco.ArucoDetector(DICTIONARY, _parameters())
+def _detector():
+    """A function from an image to (corners, ids, rejected), old and new OpenCV."""
+    parameters = _parameters()
+    if hasattr(cv2.aruco, "ArucoDetector"):
+        return cv2.aruco.ArucoDetector(DICTIONARY, parameters).detectMarkers
+    return lambda image: cv2.aruco.detectMarkers(
+        image, DICTIONARY, parameters=parameters
+    )
+
+
+FIND_MARKERS = _detector()
 
 
 def solve_pose(corners, camera, size=MARKER_SIZE):
@@ -87,7 +99,7 @@ def appearance(image, corners):
 
 def detect(image, camera, known_ids=None, size=MARKER_SIZE):
     """All markers found in a grey image."""
-    found, ids, _ = DETECTOR.detectMarkers(image)
+    found, ids, _ = FIND_MARKERS(image)
     detections = []
     if ids is None:
         return detections

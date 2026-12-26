@@ -17,6 +17,7 @@ figures = ["matplotlib"]
 
 [tool.setuptools]
 packages = ["markerloc"]
+package-data = { markerloc = ["models.json"] }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
