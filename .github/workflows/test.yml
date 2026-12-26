@@ -15,3 +15,25 @@ jobs:
       - run: pip install -e ".[test]"
       - run: ruff check .
       - run: pytest -q
+
+  ros:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install dependencies
+        run: |
+          apt-get update
+          rosdep update --rosdistro jazzy
+          rosdep install --from-paths ros --ignore-src --rosdistro jazzy -y
+      - name: Build
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon build --base-paths ros
+      - name: Launch test
+        run: |
+          source install/setup.bash
+          launch_test ros/markerloc_ros/test/test_launch.py

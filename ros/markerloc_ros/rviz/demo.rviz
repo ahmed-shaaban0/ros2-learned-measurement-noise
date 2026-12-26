@@ -1,0 +1,46 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Global Options:
+    Fixed Frame: map
+    Background Color: 250; 250; 250
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+      Cell Size: 1
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Wall markers
+      Enabled: true
+      Topic:
+        Value: /markers
+        Durability Policy: Transient Local
+    - Class: rviz_default_plugins/Path
+      Name: True path
+      Enabled: true
+      Topic:
+        Value: /true_path
+      Color: 160; 160; 160
+    - Class: rviz_default_plugins/Path
+      Name: Estimated path
+      Enabled: true
+      Topic:
+        Value: /estimated_path
+      Color: 0; 114; 178
+    - Class: rviz_default_plugins/PoseWithCovariance
+      Name: Estimate
+      Enabled: true
+      Topic:
+        Value: /pose
+    - Class: rviz_default_plugins/Image
+      Name: Camera
+      Enabled: true
+      Topic:
+        Value: /camera/image
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Scale: 120
+      X: 2.5
+      Y: 2.2

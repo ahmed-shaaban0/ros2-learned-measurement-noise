@@ -6,6 +6,7 @@ channels:
 dependencies:
   - python=3.12
   - ros-jazzy-ros-base
+  - colcon-common-extensions
   - numpy
   - scipy
   - opencv=4
