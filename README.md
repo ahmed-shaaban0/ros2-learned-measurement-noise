@@ -2,49 +2,102 @@
 
 Learned measurement noise for marker-based localisation in ROS 2.
 
-A mobile robot combines wheel odometry with camera measurements of known markers in a Kalman filter. The filter has to be told how wrong each measurement may be, and most systems use one fixed number for all of them. This project trains a small network that predicts the error of each detection, and asks whether the robot then knows better where it is, and how well it knows it, also in blur, darkness and occlusion it was not trained on.
+A mobile robot combines wheel odometry with camera measurements of known markers in a Kalman filter. The filter has to be told how wrong each measurement may be, and most systems use one fixed number for all of them. Here a small network predicts the error of each detection from six image features.
 
-**Status:** in progress. The simulator and the filter (milestone 1 of [the plan](docs/plan.md)) are finished. The ROS 2 nodes and the learned noise model come next, so the question is not answered yet.
+**Main result, in simulation:** with predicted noise the position error is about 1 mm lower than with the best fixed noise (0.79 against 0.91 cm in conditions like the training data, 1.05 against 1.18 cm when conditions change), and the 95 % ellipse is more honest. It is still overconfident in darkness, and no noise model saves a wrongly calibrated camera.
 
-## What works now
+![Position error and coverage of the 95 % ellipse for four noise models in six conditions](docs/figures/results.png)
 
-A plain Python library, `markerloc`, that does not need ROS:
+**Status:** the simulator, the ROS 2 nodes, the noise models and the experiments of [the plan](docs/plan.md) are finished. The written report is not.
 
-- a rendered room with ArUco markers on the walls, with motion blur, low light, sensor noise and partial occlusion,
-- a differential-drive robot with wheel odometry that slips,
-- marker detection, pose solving and image features for each detection,
-- an extended Kalman filter on position and heading, with an optional gate on the innovation.
+![One run in changing conditions: camera image, route and position error](docs/figures/run.gif)
+
+One run of 60 s in the changing mix (the first test seed), played faster than real time.
+
+## Results
+
+50 runs of 60 s per condition, in rooms and on routes not used for training or tuning. The network was trained on clean images with mild blur and light changes only.
+
+Position error, root mean square in cm (lower is better):
+
+| Method | as in training | strong blur | darkness | occlusion | wrong focal length | changing mix |
+|---|---|---|---|---|---|---|
+| Odometry only | 52.67 | 52.67 | 52.67 | 52.67 | 52.67 | 52.67 |
+| Fixed | 0.91 | 1.37 | 1.21 | 1.21 | 12.22 | 1.18 |
+| Fixed with gate | 0.96 | 1.41 | 1.24 | 1.20 | 6.90 | 1.21 |
+| Fixed, likelihood fit | 0.91 | 1.38 | 1.17 | 1.18 | 12.07 | 1.16 |
+| Analytic | 0.96 | 1.35 | 1.15 | 1.26 | 12.03 | 1.16 |
+| Learned | 0.79 | 1.21 | 1.07 | 1.19 | 11.15 | 1.05 |
+| Learned with gate | 0.78 | 1.21 | 1.02 | 0.91 | 7.64 | 0.96 |
+| Condition statistics | 0.91 | 1.38 | 1.11 | 1.17 | 7.29 | 1.14 |
+
+Coverage of the 95 % ellipse in % (95 is right, lower is overconfident):
+
+| Method | as in training | strong blur | darkness | occlusion | wrong focal length | changing mix |
+|---|---|---|---|---|---|---|
+| Odometry only | 87 | 87 | 87 | 87 | 87 | 87 |
+| Fixed | 91 | 90 | 63 | 80 | 1 | 80 |
+| Fixed with gate | 92 | 92 | 75 | 88 | 12 | 85 |
+| Fixed, likelihood fit | 94 | 92 | 74 | 86 | 1 | 85 |
+| Analytic | 86 | 88 | 66 | 78 | 1 | 78 |
+| Learned | 94 | 94 | 79 | 86 | 1 | 88 |
+| Learned with gate | 94 | 94 | 82 | 95 | 6 | 91 |
+| Condition statistics | 94 | 90 | 90 | 94 | 10 | 91 |
+
+*Fixed* is tuned for position error on development runs; *likelihood fit* uses one noise for all detections but fits it like the network is fitted. *Condition statistics* uses the true mean squared error of each test condition, which no real robot knows. Heading error, worst error, lost runs and the normalised error squared are in [results/tables.md](results/tables.md), intervals in [results/summary.json](results/summary.json). No method with markers lost a run (error above 0.5 m).
+
+## The hypotheses
+
+The four hypotheses were written in the plan before any experiment. Differences are paired by run, with 95 % bootstrap intervals.
+
+| | Hypothesis | Verdict |
+|---|---|---|
+| H1 | Predicted noise gives a lower position error than fixed noise, and the gain is largest when conditions change. | **First part mostly true, second part false.** The learned model gains 1.2 mm [0.9, 1.6] as in training, 1.6 mm in blur, 1.4 mm in darkness and 1.2 mm [0.4, 1.9] in the mix. In occlusion, 0.3 mm [-1.2, 1.6] is not a clear gain without the gate. The mix does not show the largest gain. |
+| H2 | An analytic model of distance and viewing angle gets most of the gain in clean images, but not under blur or low light. | **False.** As in training it is no better than fixed noise: error 0.5 mm higher [0.0, 1.2], coverage 86 against 91 %. |
+| H3 | With predicted noise the 95 % ellipse holds the true position close to 95 % of the time. | **Only near the training conditions.** 94 % there and in blur, 88 % in the mix, 86 % in occlusion, 79 % in darkness, 1 % with a wrong focal length. |
+| H4 | Under much worse conditions the network is overconfident, and a gate limits the damage. | **Partly true.** Overconfident in darkness, occlusion and with a wrong focal length, not in blur. The gate repairs occlusion (86 to 95 %), helps little in darkness (79 to 82 %), and lowers the focal length error from 11.2 to 7.6 cm while the ellipse stays useless. |
+
+Two cautions. The gains in position are small in absolute terms. And much of the gain in coverage over the tuned fixed noise comes from fitting by likelihood: as in training, one fixed noise fitted that way covers 94 %, the same as the network, though with a larger error.
+
+## How it works
 
 ![A rendered camera image with the detected markers outlined](docs/figures/camera_view.png)
 
-![Top view of one run: true route, odometry only and the filter](docs/figures/route.png)
-
-## First check of the filter
-
-The fixed measurement noise was chosen by grid search on 20 development runs. The table shows 20 other runs of 60 s each, in clean images with mild blur. Position and heading errors are root mean squares, averaged over the runs. A run is lost if the error ever exceeds 0.5 m. Coverage is the share of time the true position is inside the 95 % ellipse.
-
-| Method | Position error | Heading error | Coverage | Lost runs |
-|---|---|---|---|---|
-| Odometry only | 0.642 m | 0.528 rad | 74 % | 19 of 20 |
-| Filter, fixed noise | 0.010 m | 0.014 rad | 88 % | 0 of 20 |
-| Filter, fixed noise and gate | 0.026 m | 0.023 rad | 89 % | 1 of 20 |
-
-The filter with fixed noise is somewhat overconfident: its 95 % ellipse holds the true position less often than it should. The gate did not help here. In one run the estimate drifted and the gate then rejected the correct detections.
-
-This is a check of the pipeline, not the experiment of the plan. The raw results are in [results/filter_fixed_noise.json](results/filter_fixed_noise.json).
+- `markerloc/` is a plain Python library: a rendered room with ArUco markers, motion blur, darkness, sensor noise and occlusion; a differential-drive robot whose wheel odometry slips; detection and pose solving; an extended Kalman filter; the noise models.
+- The network has two hidden layers of 32 units, written in NumPy. Its inputs are size in the image, viewing angle, sharpness, contrast, reprojection error and distance; its outputs are the variances of range, bearing and relative heading. It was trained on 83,040 detections from 120 runs, with five seeds.
+- The analytic model fits the log variance to distance and viewing angle in the same way. It follows the idea of Adámek et al. (2023), not their formulas.
+- `ros/markerloc_ros/` wraps the library in four nodes (simulator, detector, localizer, evaluator) and a launch file. A test runs them and checks that they give the same estimate as the library.
 
 ## Run it
 
-With Python 3.12:
+With Python 3.12 or newer:
 
 ```bash
 pip install -e ".[test,figures]"
 pytest
 ruff check .
-python scripts/evaluate_filter.py   # table and figures, about 20 minutes on 4 cores
+PYTHONPATH=. python scripts/train_models.py     # about 25 minutes on 4 cores
+PYTHONPATH=. python scripts/run_experiments.py  # about 30 minutes on 4 cores
+PYTHONPATH=. python scripts/make_figures.py
+PYTHONPATH=. python scripts/animate.py
 ```
 
-For the environment with ROS 2 Jazzy, see [docs/setup.md](docs/setup.md). Inside it, do not use `pip`; run the script with `PYTHONPATH=.`.
+The scripts keep recorded runs in `cache/`; delete it after a change to the simulator or the detector. With ROS 2 Jazzy:
+
+```bash
+colcon build --base-paths ros
+source install/setup.bash
+ros2 launch markerloc_ros demo.launch.py
+```
+
+[docs/setup.md](docs/setup.md) shows how to install ROS 2, and how to replay the recorded demo in `demo/`.
+
+## Limits
+
+- Everything is simulated, and rendered images are simpler than real ones.
+- The marker map and the start pose are known, and the robot moves on a plane.
+- The filter treats detections as independent. A marker seen again from almost the same place repeats much of its error.
+- One camera, one marker size, one filter. Nothing was tried on a real robot.
 
 ## License
 

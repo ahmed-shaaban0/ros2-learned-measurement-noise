@@ -53,6 +53,36 @@ eval "$("$HOME/.local/bin/micromamba" shell hook --shell bash)"
 micromamba activate ros2-noise
 ```
 
+## The ROS 2 package
+
+Inside the environment, from the root of the repository:
+
+```bash
+colcon build --base-paths ros
+source install/setup.bash
+ros2 launch markerloc_ros demo.launch.py
+```
+
+The launch file starts a simulated robot, the marker detector, the filter and an evaluator, which writes `metrics.json` after 60 s. Arguments include `condition:=blur` (also `same`, `dark`, `occlusion`, `focal`, `mix`), `noise_model:=fixed` (also `fixed_likelihood`, `analytic`, `learned`), `gate:=16.27` and `seed:=20001`; `--show-args` lists them all. `rviz:=true` opens the layout in `ros/markerloc_ros/rviz/`. RViz is not part of the environment: add `ros-jazzy-rviz2` with `micromamba install` first.
+
+The test that compares the nodes with the library:
+
+```bash
+launch_test ros/markerloc_ros/test/test_launch.py
+```
+
+## Recorded demo
+
+`demo/run_bag` holds 30 s of one run (seed 20000, changing mix, learned noise): wheel odometry, detections and the true pose, without images. To filter it again, start these two in the background or in their own terminals, then play the bag:
+
+```bash
+ros2 run markerloc_ros localizer --ros-args -p seed:=20000 -p duration:=30.0
+ros2 run markerloc_ros evaluator --ros-args -p duration:=30.0 -p output:=replay.json
+ros2 bag play demo/run_bag --topics /wheel_odometry /detections /true_pose
+```
+
+It was recorded with `ros2 bag record -o demo/run_bag /clock /wheel_odometry /detections /true_pose /markers` while the demo ran with `duration:=30.0`.
+
 ## Time and disk space
 
 Measured on 2026-12-24 with 4 CPU cores, 16 GB of RAM and no GPU. Both installs started without micromamba or a package cache.
@@ -65,7 +95,7 @@ Measured on 2026-12-24 with 4 CPU cores, 16 GB of RAM and no GPU. Both installs 
 | Environment alone | 2.4 GB |
 | Environment and package cache together | 3.4 GB |
 
-Matplotlib was added to `environment.yml` after these measurements, so the environment is now somewhat larger.
+Matplotlib and colcon were added to `environment.yml` after these measurements, so the environment is now somewhat larger.
 
 The time depends mostly on the network. Files are shared between the environment and the cache, so their sizes do not add up. `micromamba clean --all --yes` removes cached files that are no longer needed.
 

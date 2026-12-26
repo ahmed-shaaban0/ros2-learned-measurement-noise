@@ -34,7 +34,8 @@ A ROS 2 Jazzy package in Python. The algorithms live in a plain library, and the
 3. **Analytic:** a function of distance and viewing angle fitted to the training data.
 4. **Learned:** a small network from the detection's features (size in pixels, viewing angle, sharpness, contrast, reprojection error, distance) to the variances of range, bearing and relative heading, trained with the Gaussian likelihood.
 5. **Learned with the gate.**
-6. **Oracle:** the true error statistics of each condition, as an upper bound.
+6. **Condition statistics:** one noise per condition, the true mean squared error of its test detections. Planned as an "oracle" and upper bound; it is not an upper bound, because it cannot tell a good detection from a bad one, and the learned model does better in several conditions.
+7. **Fixed, fitted by likelihood** (added with the experiments): separates what the network gains by looking at each detection from what it gains by the way it is fitted.
 
 ## Evaluation
 
@@ -46,8 +47,8 @@ A ROS 2 Jazzy package in Python. The algorithms live in a plain library, and the
 ## Milestones
 
 - [x] **1. Simulator and filter.** Rendering, robot and odometry model, marker detection, Kalman filter with fixed noise, tests (projection against OpenCV, filter Jacobians against finite differences, filter consistency when the noise is known), continuous integration.
-- [ ] **2. ROS 2 and the learned noise.** The four nodes, launch file, a build and launch test in continuous integration with the official ROS image, data set of detection errors, the network and the analytic model, first comparison.
-- [ ] **3. Experiments.** All conditions and noise models, statistics, figures, an animation of one run, hypotheses checked one by one.
+- [x] **2. ROS 2 and the learned noise.** The four nodes, launch file, a build and launch test in continuous integration with the official ROS image, data set of detection errors, the network and the analytic model, first comparison.
+- [x] **3. Experiments.** All conditions and noise models, statistics, figures, an animation of one run, hypotheses checked one by one.
 - [ ] **4. Report.** Four-page report in `paper/`, final README, every number checked against the result files.
 
 ## Working rules
