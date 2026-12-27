@@ -6,9 +6,9 @@ A mobile robot combines wheel odometry with camera measurements of known markers
 
 **Main result, in simulation:** with predicted noise the position error is about 1 mm lower than with the best fixed noise (0.79 against 0.91 cm in conditions like the training data, 1.05 against 1.18 cm when conditions change), and the 95 % ellipse is more honest. It is still overconfident in darkness, and no noise model saves a wrongly calibrated camera.
 
-![Position error and coverage of the 95 % ellipse for four noise models in six conditions](docs/figures/results.png)
+The [report](paper/report.pdf) (four pages) has the method, the intervals and the limits.
 
-**Status:** the simulator, the ROS 2 nodes, the noise models and the experiments of [the plan](docs/plan.md) are finished. The written report is not.
+![Position error and coverage of the 95 % ellipse for four noise models in six conditions](docs/figures/results.png)
 
 ![One run in changing conditions: camera image, route and position error](docs/figures/run.gif)
 
@@ -80,6 +80,9 @@ PYTHONPATH=. python scripts/train_models.py     # about 25 minutes on 4 cores
 PYTHONPATH=. python scripts/run_experiments.py  # about 30 minutes on 4 cores
 PYTHONPATH=. python scripts/make_figures.py
 PYTHONPATH=. python scripts/animate.py
+pip install -e ".[report]"
+python scripts/build_report.py                  # paper/report.pdf
+python scripts/check_numbers.py                 # README and report against results/
 ```
 
 The scripts keep recorded runs in `cache/`; delete it after a change to the simulator or the detector. With ROS 2 Jazzy:
