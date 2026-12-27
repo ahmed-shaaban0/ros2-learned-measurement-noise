@@ -38,3 +38,13 @@
 - A wrong focal length biases every range. No noise model can express a bias, so all methods fail there. The gate lowers the error but the ellipse stays far too small.
 - With occlusion the learned model without gate has a normalised error squared of 11.7 against 2.7 with it: a few gross errors that the network does not foresee.
 - Open for milestone 4: the report, and a script that checks the numbers in the README and report against the result files (the tables here were copied from `results/tables.md`). Not studied: why the network stays overconfident in darkness, and the correlation of repeated detections.
+
+## 2026-12-27
+
+### Milestone 4: report and README
+
+- `paper/report.typ`, four pages, built by `scripts/build_report.py` with Typst 0.15.2. It reads its results from the files in `results/`, so none of them is typed into the source.
+- `scripts/check_numbers.py` checks the numbers in the README and the settings named in the report, that the means in `summary.json` follow from `experiments.csv`, and that the PDF is current. It runs as a test. Some settings are literals in the code (room size, speeds, training ranges); for these the script only fixes the wording.
+- `train_models.py` and `run_experiments.py` were run again from an empty cache, 39 minutes on 4 cores. `models.json`, `training.json`, `summary.json`, `experiments.csv` and `detections.csv` came out byte for byte the same.
+- Position and coverage numbers are unchanged. All four milestones are done.
+- Not studied: why the network stays overconfident in darkness, which features it uses, the correlation of repeated detections, and the published formulas of the analytic model. Nothing was tried on a real robot, and the RViz layout was never opened.
