@@ -51,6 +51,8 @@ A ROS 2 Jazzy package in Python. The algorithms live in a plain library, and the
 - [x] **3. Experiments.** All conditions and noise models, statistics, figures, an animation of one run, hypotheses checked one by one.
 - [x] **4. Report.** Four-page report in `paper/`, final README, every number checked against the result files.
 
+The second part, milestones 5 to 9, is planned in [plan2.md](plan2.md).
+
 ## Working rules
 
 - Every number in the README and the report comes from a script in this repository. Raw results are stored in `results/` as CSV or JSON, with seeds and settings.
