@@ -24,6 +24,8 @@ The UTIAS multi-robot data set (Leung et al., 2011): five robots drive among 15 
 
 So the range error depends strongly on where the landmark is in the image, and it is mostly a bias. Two range errors of the same landmark within two seconds have a correlation of 0.94. About 1.5 % of the ranges are wrong by more than 1 m. These numbers have to be computed again by a script of this repository.
 
+*Corrected on 29 December 2026 (`scripts/measure_real_repeats.py`, robots 1 and 3 in recordings 1 to 3):* the ranges that are wrong by more than 1 m are almost all in recording 1 (1,178 of 1,190), where the places of landmarks 11 and 17 are exchanged. With the exchange undone, 12 are left, none of them in recording 1. The correlation of neighbouring range errors is 0.99 before and 0.93 after. The reader in `markerloc/utias.py` undoes the exchange.
+
 Because robots 1 and 3 were looked at, **robots 2, 4 and 5 are the test robots**. For every robot, recordings 1 to 3 are for fitting, 4 for choosing settings, and 5 to 7 for testing. Sightings of other robots are not used.
 
 ## Questions and hypotheses
