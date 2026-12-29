@@ -98,12 +98,13 @@ def record(
     )
 
 
-def run_filter(recording, noise=None, gate=None):
+def run_filter(recording, noise=None, gate=None, make=KalmanFilter):
     """Estimates (N + 1, 3) and covariances (N + 1, 3, 3).
 
-    Without a noise model the detections are ignored (odometry only).
+    Without a noise model the detections are ignored (odometry only). make
+    builds the filter from the arguments of KalmanFilter.
     """
-    kalman = KalmanFilter(
+    kalman = make(
         recording.start,
         np.diag(INITIAL_STD**2),
         recording.wheel_base,

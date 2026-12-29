@@ -88,20 +88,26 @@ class LearnedNoise:
         return np.diag(self.variances(detection.features[None])[0])
 
 
+def network_to_dict(m):
+    return {
+        "mean": m.mean.tolist(),
+        "std": m.std.tolist(),
+        "layers": [[w.tolist(), b.tolist()] for w, b in m.layers],
+    }
+
+
+def network_from_dict(m):
+    layers = [(np.array(w), np.array(b)) for w, b in m["layers"]]
+    return LearnedNoise(np.array(m["mean"]), np.array(m["std"]), layers)
+
+
 def save_models(models, path=MODELS_FILE):
     """Write the fixed, analytic and learned models to a JSON file."""
     data = {
         "fixed": vars(models["fixed"]),
         "fixed_likelihood": vars(models["fixed_likelihood"]),
         "analytic": models["analytic"].weights.tolist(),
-        "learned": [
-            {
-                "mean": m.mean.tolist(),
-                "std": m.std.tolist(),
-                "layers": [[w.tolist(), b.tolist()] for w, b in m.layers],
-            }
-            for m in models["learned"]
-        ],
+        "learned": [network_to_dict(m) for m in models["learned"]],
     }
     Path(path).write_text(json.dumps(data) + "\n")
 
@@ -113,12 +119,5 @@ def load_models(path=MODELS_FILE):
         "fixed": FixedNoise(**data["fixed"]),
         "fixed_likelihood": FixedNoise(**data["fixed_likelihood"]),
         "analytic": AnalyticNoise(np.array(data["analytic"])),
-        "learned": [
-            LearnedNoise(
-                np.array(m["mean"]),
-                np.array(m["std"]),
-                [(np.array(w), np.array(b)) for w, b in m["layers"]],
-            )
-            for m in data["learned"]
-        ],
+        "learned": [network_from_dict(m) for m in data["learned"]],
     }
