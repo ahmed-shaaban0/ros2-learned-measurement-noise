@@ -4,7 +4,7 @@ A run is recorded once (route, wheel readings, detections) and can then be
 filtered with any noise model, so that all models see the same data.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 from scipy.stats import chi2
@@ -153,3 +153,34 @@ def metrics(recording, poses, covariances):
         "nees": float(np.mean(nees)),
         "lost": bool(distance.max() > LOST),
     }
+
+
+def position_nll(recording, poses, covariances):
+    """Mean negative log likelihood of the true position (lower is better).
+
+    A proper score: it punishes both a large error and a wrong covariance.
+    """
+    error = (poses - recording.poses)[:, :2]
+    p = covariances[:, :2, :2]
+    squared = np.sum(error * np.linalg.solve(p, error[..., None])[..., 0], axis=1)
+    return float(np.mean(squared + np.log(np.linalg.det(2.0 * np.pi * p))) / 2.0)
+
+
+def flip_signs(recording, seed):
+    """The same run with the sign of every error drawn at random.
+
+    Every detection keeps the size of its errors, so a wrong variance stays
+    wrong, but nothing repeats any more and there is no bias.
+    """
+    rng = np.random.default_rng([seed, 11])
+    markers = {marker.id: marker for marker in recording.room.markers}
+    frames = {}
+    for step, frame in recording.frames.items():
+        frames[step] = []
+        for d in frame:
+            truth = measure(recording.poses[step], markers[d.id], recording.camera.offset)
+            error = d.z - truth
+            error[1:] = wrap(error[1:])
+            z = truth + rng.choice([-1.0, 1.0], 3) * error
+            frames[step].append(replace(d, z=z))
+    return replace(recording, frames=frames)

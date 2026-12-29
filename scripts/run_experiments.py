@@ -59,10 +59,10 @@ def kinds_of(condition, recording, seed):
     return names
 
 
-def filter_run(args):
+def filter_run(args, recording=None):
     """All methods on one run."""
     condition, seed, statistics, fixed_gate = args
-    recording = cached_recording(condition, seed)
+    recording = recording or cached_recording(condition, seed)
     models = load_models()
     kinds = kinds_of(condition, recording, seed)
 
