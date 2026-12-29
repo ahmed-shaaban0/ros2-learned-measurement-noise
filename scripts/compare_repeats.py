@@ -21,6 +21,7 @@ from functools import partial
 
 import numpy as np
 from common import CACHE, ROOT, cached_recording, pool, recordings
+from measure_repeats import standardised
 from run_experiments import METRICS, SEEDS, interval
 
 from markerloc.bias import correct_range
@@ -36,6 +37,7 @@ from markerloc.repeated import (
     SpacedFilter,
 )
 from markerloc.simulate import (
+    CAMERA_EVERY,
     GATE_99_9,
     flip_signs,
     metrics,
@@ -143,11 +145,15 @@ def differences(table, of, minus, rng):
     return {m: interval(change[:, i], rng) for i, m in enumerate(ALL_METRICS)}
 
 
-def explained(table, name, gate, rng):
-    """Share of the missing coverage that goes away when nothing repeats."""
+def explained(table, name, rng):
+    """Share of the missing coverage that goes away when nothing repeats.
+
+    Without gate only: with it almost nothing is missing, and the share of
+    almost nothing means nothing.
+    """
     i = ALL_METRICS.index("coverage_95")
-    plain = table[f"{name}/independent/{gate}"][:, i]
-    flipped = table[f"{name}/signs_flipped/{gate}"][:, i]
+    plain = table[f"{name}/independent/0"][:, i]
+    flipped = table[f"{name}/signs_flipped/0"][:, i]
     picks = rng.integers(len(plain), size=(10000, len(plain)))
     gap = 0.95 - plain[picks].mean(axis=1)
     share = (flipped - plain)[picks].mean(axis=1) / gap
@@ -157,6 +163,25 @@ def explained(table, name, gate, rng):
         "missing_coverage": float(0.95 - plain.mean()),
         "share": [float(mean), float(low), float(high)],
     }
+
+
+def gross_errors(runs, noise):
+    """Detections whose true error is beyond the gate for the predicted noise.
+
+    Returns their share, and the share among the next sightings of the same
+    marker (within three images) after such a detection.
+    """
+    gross, after = [], []
+    for run in runs:
+        steps, _, ids, errors = standardised(run, noise)
+        beyond = np.sum(errors**2, axis=1) > GATE_99_9
+        gross.append(beyond)
+        for i in np.unique(ids):
+            rows = np.flatnonzero(ids == i)
+            near = np.diff(steps[rows]) <= 3 * CAMERA_EVERY
+            after.append(beyond[rows[1:]][near & beyond[rows[:-1]]])
+    share, repeated = np.concatenate(gross).mean(), np.concatenate(after).mean()
+    return {"share": float(share), "share_after_one": float(repeated)}
 
 
 def summarise(rows):
@@ -197,9 +222,7 @@ def summarise(rows):
         }
         if condition in ("mix", "occlusion", "dark"):
             part["explained_by_repeats"] = {
-                f"{name}/{gate}": explained(table, name, gate, rng)
-                for name in INPUTS
-                for gate in (0, 1)
+                name: explained(table, name, rng) for name in INPUTS
             }
         summary[condition] = part
     return summary
@@ -216,17 +239,22 @@ def write_rows(path, rows):
 
 def main():
     conditions = sys.argv[1:] or TEST_CONDITIONS
-    rows = []
+    rows, gross = [], {}
+    first_network = load_models()["learned"][0]
     with pool() as workers:
         for condition in conditions:
-            recordings(workers, condition, SEEDS)
+            runs = recordings(workers, condition, SEEDS)
+            gross[condition] = gross_errors(runs, first_network)
             jobs = [(condition, seed) for seed in SEEDS]
             rows += [r for part in workers.map(cached_rows, jobs) for r in part]
             print("filtered", condition, flush=True)
     if len(conditions) < len(TEST_CONDITIONS):
         return
     write_rows(OUT / "repeated_runs.csv.gz", rows)
-    text = json.dumps(summarise(rows), indent=1)
+    summary = summarise(rows)
+    for condition in conditions:
+        summary[condition]["gross_errors_raw"] = gross[condition]
+    text = json.dumps(summary, indent=1)
     (OUT / "repeated_summary.json").write_text(text + "\n")
 
 
