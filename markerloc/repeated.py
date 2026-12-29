@@ -20,7 +20,7 @@ from .geometry import wrap
 from .robot import motion
 
 SHARES = np.append(np.arange(0.0, 0.96, 0.05), [0.97, 0.99])
-LENGTHS = np.geomspace(0.01, 10.0, 31)
+LENGTHS = np.geomspace(0.01, 100.0, 41)  # up to longer than any run
 
 
 @dataclass(frozen=True)
