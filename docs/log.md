@@ -48,3 +48,19 @@
 - `train_models.py` and `run_experiments.py` were run again from an empty cache, 39 minutes on 4 cores. `models.json`, `training.json`, `summary.json`, `experiments.csv` and `detections.csv` came out byte for byte the same.
 - Position and coverage numbers are unchanged. All four milestones are done.
 - Not studied: why the network stays overconfident in darkness, which features it uses, the correlation of repeated detections, and the published formulas of the analytic model. Nothing was tried on a real robot, and the RViz layout was never opened.
+
+## 2026-12-29
+
+### Milestone 5: errors that repeat
+
+- Looked at training runs first. The range error is mostly one bias: corner refinement makes every marker look 0.36 pixels too small in the median, a little more when it is far away. Range errors correlate 0.88 for the same marker and 0.83 for different markers at short travel. With the bias taken off by one number (`markerloc/bias.py`) the median range error falls from 2.3 to 0.4 cm, and the correlations fall to 0.28 and 0.09. Bearing errors hardly repeat, heading errors a little (0.15). This bias was in all results of the first part.
+- The plan was changed before any test run was filtered: every treatment also runs with the bias removed, and there are two controls, one tuned factor on the variances and random signs of the errors.
+- `markerloc/repeated.py`: the five treatments and the fit of the correlation. Tests: a known correlation is recovered, and the filters (a) and (b) are consistent when the model is right, while the plain filter is not.
+- H5, as measured and without gate, coverage of the plain filter 88 % in the mix and 86 % in occlusion. (a) kept error estimated: 91 and 82 %. (b) considered: 94 and 89 %. (c) count: 97 and 93 %. (e) covariance intersection: 98 and 97 %, but three to four times the position error. **H5 is right in the mix, with (b) only, and wrong in occlusion.**
+- With random signs nothing repeats. This closes 92 % of the coverage gap in the mix, 94 % in darkness and 33 % in occlusion. So the overconfidence in darkness is mostly repeated error too and not a wrong variance, which matters for H6.
+- In occlusion 3.8 % of the detections are beyond the 99.9 % gate of their true error; after such a detection only 4.9 % of the next ones are. The kept error takes them for something that lasts, so (a) does worse than the plain filter there. With the gate (a), (b) and the plain filter are all between 95 and 97 %.
+- (d) spaced sightings: the development runs prefer no spacing at all, so the smallest spacing above zero (5 cm) was run. It changes almost nothing; larger ones cost accuracy.
+- With the bias removed the gate makes the wrong focal length worse: the position error is 1.8 cm higher than with the bias left in.
+- Real recordings, robots 1 and 3, recordings 1 to 3 only: range errors belong to the landmark (0.60 after 2 to 5 cm of travel, different landmarks 0.02), bearing errors are partly shared by all landmarks, which points to the heading or the clock. Six runs, so the intervals are rough. In recording 1 the places of landmarks 11 and 17 are exchanged; this made almost all range errors above 1 m.
+- Checks: 3,300 rows that both parts have in common agree. `scripts/repeat_rows.py` drew five runs from each of the two result files and recorded them again: 900 rows, none differs.
+- Open: a filter with one shared range bias as a state was not tried (the focal scale of milestone 6 is close to it). The bias of the detector could also be removed at its source.

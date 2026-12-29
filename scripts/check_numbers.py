@@ -9,12 +9,15 @@ source may only hold phrases about settings. Any other number is an error.
 """
 
 import csv
+import gzip
+import io
 import json
 import re
 
 import numpy as np
 from build_report import ROOT, build
 from make_figures import CONDITIONS, table
+from make_figures_repeats import INPUTS, readme_table
 
 from markerloc import conditions, simulate
 from markerloc.geometry import Camera
@@ -29,6 +32,7 @@ def load(name):
 
 SUMMARY = load("summary.json")
 TRAINING = load("training.json")
+REPEATED = load("part2/repeated_summary.json")
 
 
 def value(condition, method, metric):
@@ -52,6 +56,55 @@ def gain(condition, a="learned", b="fixed"):
 
 def count(seeds):
     return seeds[1] - seeds[0]
+
+
+def percent(mean, low, high):
+    """Shares as text: mean and interval in %."""
+    return f"{100 * mean:.0f} % [{100 * low:.0f}, {100 * high:.0f}]"
+
+
+def repeat_claims():
+    """The section of the README about repeated errors."""
+    repeats, real = load("part2/repeats.json"), load("part2/real_repeats.json")
+    median = {n: 100 * repeats[n]["errors"]["median_abs"][0] for n in INPUTS}
+    correlation = {
+        which: real["correlation"][f"without_bias/travel/{which}_marker"]
+        for which in ("same", "other")
+    }
+    edges = real["settings"]["travel_edges_m"]
+    assert edges[1:3] == [0.02, 0.05]
+    share = {
+        c: percent(*REPEATED[c]["explained_by_repeats"]["raw"]["share"])
+        for c in ("mix", "dark", "occlusion")
+    }
+
+    def repeated(condition, method, metric):
+        return 100 * REPEATED[condition]["methods"][method][metric][0]
+
+    def cover(condition, method):
+        return f"{repeated(condition, method, 'coverage_95'):.0f}"
+
+    error = {
+        n: f"{repeated('mix', f'{n}/independent/0', 'position_rmse_m'):.2f}"
+        for n in INPUTS
+    }
+    gated = "independent/1"
+    return [
+        "a coverage between 92 and 97 %",
+        f"{repeats['settings']['missing_pixels']:.2f} pixels too small",
+        f"from {median['raw']:.1f} to {median['corrected']:.1f} cm",
+        f"in the mix from {error['raw']} to {error['corrected']} cm",
+        f"{correlation['same'][1]['range'][0]:.2f} for the same landmark after 2 to 5 cm "
+        f"of travel and {correlation['other'][1]['range'][0]:.2f} for two different ones",
+        f"closes {share['mix']} of the gap to 95 % coverage in the mix and "
+        f"{share['dark']} in darkness, but only {share['occlusion']} in occlusion",
+        f"{100 * REPEATED['occlusion']['gross_errors_raw']['share']:.1f} % of the "
+        "detections",
+        f"covers {cover('occlusion', f'raw/{gated}')} % in occlusion and "
+        f"{cover('mix', f'raw/{gated}')} % in the mix",
+        f"as well {cover('occlusion', f'corrected/{gated}')} % and "
+        f"{cover('mix', f'corrected/{gated}')} %",
+    ]
 
 
 def readme_claims():
@@ -195,10 +248,14 @@ def check_readme():
         if expected not in text:
             problems.append(f"README.md: table of {metric} differs from the results")
         text = text.replace(expected, "")
+    expected = readme_table(REPEATED)
+    if expected not in text:
+        problems.append("README.md: table of repeated errors differs from the results")
+    text = text.replace(expected, "")
     text = re.sub(r"```.*?```", " ", text, flags=re.DOTALL)  # commands
     text = re.sub(r"\]\([^)]*\)", "]", text)  # link targets
-    text = re.sub(r"\bH[1-4]\b", "H", text)
-    return problems + leftover(text, readme_claims(), "README.md")
+    text = re.sub(r"\bH[1-5]\b", "H", text)
+    return problems + leftover(text, readme_claims() + repeat_claims(), "README.md")
 
 
 def check_report():
@@ -232,8 +289,23 @@ def check_summary():
     return problems
 
 
+def check_repeated_summary():
+    """The means in repeated_summary.json are those of the single runs."""
+    data = gzip.decompress((ROOT / "results/part2/repeated_runs.csv.gz").read_bytes())
+    values = {}
+    for r in csv.DictReader(io.StringIO(data.decode())):
+        method = f"{r['input']}/{r['treatment']}/{r['gate']}"
+        values.setdefault((r["condition"], method), []).append(r)
+    problems = []
+    for (condition, method), rows in values.items():
+        for metric, stored in REPEATED[condition]["methods"][method].items():
+            if not np.isclose(np.mean([float(r[metric]) for r in rows]), stored[0]):
+                problems.append(f"repeated_summary.json: {condition} {method} {metric}")
+    return problems
+
+
 def check():
-    return check_summary() + check_readme() + check_report()
+    return check_summary() + check_repeated_summary() + check_readme() + check_report()
 
 
 if __name__ == "__main__":

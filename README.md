@@ -59,6 +59,34 @@ The four hypotheses were written in the plan before any experiment. Differences 
 
 Two cautions. The gains in position are small in absolute terms. And much of the gain in coverage over the tuned fixed noise comes from fitting by likelihood: as in training, one fixed noise fitted that way covers 94 %, the same as the network, though with a larger error.
 
+## Second part, in progress: errors that repeat
+
+[The second plan](docs/plan2.md) asks why the filter stays overconfident. Its first hypothesis, H5, says that most of it comes from treating repeated sightings of a marker as independent, and that a filter with a slowly changing error per marker reaches a coverage between 92 and 97 % in the changing mix and in occlusion.
+
+![Correlation of two range errors against the travel between them, in simulation and on real robots](docs/figures/repeats_correlation.png)
+
+- **In simulation the range errors repeat, but not per marker.** Corner refinement makes every marker look 0.36 pixels too small, so every range is too long. Taking this one number off lowers the median range error from 2.3 to 0.4 cm and the position error in the mix from 1.05 to 1.00 cm.
+- **On real robots** (UTIAS recordings, two of the five robots) range errors belong to the landmark: the correlation is 0.60 for the same landmark after 2 to 5 cm of travel and 0.02 for two different ones.
+- **H5 is right in the mix and wrong in occlusion.** In the mix the filter that considers the kept error (b) reaches the wanted coverage without a larger position error; the one that estimates it (a) just misses. In occlusion neither does, and (a) is worse than the plain filter. Only raising the noise by a simple count (c) comes into the wanted range in both, and one tuned factor on all variances does as well as (a) or better. On the measurements as they are, without a gate:
+
+| Treatment of repeated errors | mix: error (cm) | mix: coverage (%) | occlusion: error (cm) | occlusion: coverage (%) |
+|---|---|---|---|---|
+| Fixed noise, likelihood fit | 1.16 | 85 [82, 87] | 1.18 | 86 [83, 88] |
+| Learned, independent | 1.05 | 88 [86, 90] | 1.19 | 86 [84, 88] |
+| Learned, scaled | 1.03 | 92 [91, 94] | 1.11 | 90 [88, 92] |
+| (a) kept error estimated | 1.05 | 91 [90, 92] | 1.22 | 82 [80, 84] |
+| (b) kept error considered | 1.03 | 94 [93, 95] | 1.17 | 89 [88, 91] |
+| (c) noise raised by count | 1.04 | 97 [95, 97] | 1.15 | 93 [91, 94] |
+| (d) spaced sightings | 1.06 | 88 [86, 90] | 1.20 | 87 [85, 88] |
+| (e) covariance intersection | 3.45 | 98 [98, 99] | 4.51 | 97 [97, 98] |
+| Control: random signs | 0.98 | 94 [93, 95] | 1.10 | 89 [88, 91] |
+
+With random signs the errors keep their size but nothing repeats: this closes 92 % [78, 105] of the gap to 95 % coverage in the mix and 94 % [88, 99] in darkness, but only 33 % [22, 45] in occlusion. In occlusion 3.8 % of the detections are grossly wrong, mostly once and not again, and a filter that expects errors to last is misled by them. A gate is the better answer: with it, the plain filter covers 95 % in occlusion and 91 % in the mix, and with the range bias removed as well 95 % and 93 %.
+
+![Position error and coverage of every treatment in the mix and in occlusion](docs/figures/repeats_treatments.png)
+
+All treatments, conditions and metrics are in [the tables of this part](results/part2/repeated_tables.md).
+
 ## How it works
 
 ![A rendered camera image with the detected markers outlined](docs/figures/camera_view.png)
@@ -80,6 +108,10 @@ PYTHONPATH=. python scripts/train_models.py     # about 25 minutes on 4 cores
 PYTHONPATH=. python scripts/run_experiments.py  # about 30 minutes on 4 cores
 PYTHONPATH=. python scripts/make_figures.py
 PYTHONPATH=. python scripts/animate.py
+PYTHONPATH=. python scripts/measure_real_repeats.py  # second part, downloads recordings
+PYTHONPATH=. python scripts/measure_repeats.py  # about 10 minutes
+PYTHONPATH=. python scripts/compare_repeats.py  # about 40 minutes
+PYTHONPATH=. python scripts/make_figures_repeats.py
 pip install -e ".[report]"
 python scripts/build_report.py                  # paper/report.pdf
 python scripts/check_numbers.py                 # README and report against results/
@@ -97,9 +129,9 @@ ros2 launch markerloc_ros demo.launch.py
 
 ## Limits
 
-- Everything is simulated, and rendered images are simpler than real ones.
+- All results about filters are simulated, and rendered images are simpler than real ones.
 - The marker map and the start pose are known, and the robot moves on a plane.
-- The filter treats detections as independent. A marker seen again from almost the same place repeats much of its error.
+- The filter of the first part treats detections as independent, although their errors repeat (see the second part).
 - One camera, one marker size, one filter. Nothing was tried on a real robot.
 
 ## License

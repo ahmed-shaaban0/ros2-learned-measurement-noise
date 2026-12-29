@@ -62,6 +62,7 @@ def correlation_figure(repeats, real, path):
     for axis, ticks in zip(axes, ([0.1, 1, 10], [0.1, 1, 10], [0.01, 0.1, 1]),
                            strict=True):
         axis.set_xticks(ticks, [str(t) for t in ticks])
+        axis.minorticks_off()
     axes[0].set_ylabel("correlation of range errors", fontsize=9, color=GREY)
     axes[1].legend(frameon=False, fontsize=9, loc="upper right")
     figure.tight_layout()
@@ -93,7 +94,10 @@ def treatment_figure(summary, path):
                         linewidth=1.5,
                         label=INPUTS[name] if row == 0 else None,
                     )
-        clean(line[0], f"{CONDITIONS[condition]}: position error (cm)")
+        clean(line[0], f"{CONDITIONS[condition]}: position error (cm, log scale)")
+        line[0].set_xscale("log")
+        line[0].set_xticks([1, 2, 3, 5], ["1", "2", "3", "5"])
+        line[0].minorticks_off()
         clean(line[1], f"{CONDITIONS[condition]}: coverage of the 95 % ellipse (%)")
         line[1].axvspan(92, 97, color=AQUA, alpha=0.15, linewidth=0)
         line[1].axvline(95, color=GREY, linestyle="--", linewidth=1)
@@ -119,6 +123,20 @@ def table(summary, name, gate, metric, show):
         ]
         lines.append(f"| {label} | " + " | ".join(show(v) for v in values) + " |")
     return "\n".join(lines)
+
+
+def readme_table(summary):
+    """Position error and coverage without gate, as measured."""
+    lines = []
+    for treatment, label in TREATMENTS.items():
+        cells = []
+        for condition in ("mix", "occlusion"):
+            values = summary[condition]["methods"][f"raw/{treatment}/0"]
+            cells.append(f"{100 * values['position_rmse_m'][0]:.2f}")
+            mean, low, high = (100 * v for v in values["coverage_95"])
+            cells.append(f"{mean:.0f} [{low:.0f}, {high:.0f}]")
+        lines.append(f"| {label} | " + " | ".join(cells) + " |")
+    return "\n".join(lines) + "\n"
 
 
 def main():

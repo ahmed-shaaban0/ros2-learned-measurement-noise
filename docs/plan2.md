@@ -56,7 +56,7 @@ Written on 28 December 2026, after the first part and after the first look above
 
 ## Milestones
 
-- [ ] **5. Repeated errors.** Correlation measured, the five treatments, tests (a simulated error with known correlation is recovered, the filter is consistent when the model is right), first answer to H5.
+- [x] **5. Repeated errors.** Correlation measured, the five treatments, tests (a simulated error with known correlation is recovered, the filter is consistent when the model is right), first answer to H5.
 - [ ] **6. Adapting and calibrating.** Online scale, focal scale as a state, observability, tests, first answers to H6 and H7.
 - [ ] **7. A real robot.** Reader with checksums, the table of the first look computed again, bias and variance networks, all baselines, results on the test robots, figures, first answer to H8.
 - [ ] **8. Smoother and C++ node.** The smoother on simulation and recordings, the C++ node with its equality test in continuous integration, latency, an animation of a real recording, first answer to H9.
