@@ -16,6 +16,7 @@ from .simulate import record
 TEST_CONDITIONS = ("same", "blur", "dark", "occlusion", "focal", "mix")
 MIX_SECONDS = 10.0  # how often the mixed condition changes
 FOCAL_ERROR = 1.05  # true focal length over the assumed one
+CENTRE_ERROR = 10.0  # true principal point right of the assumed one, pixels
 
 
 def training_like(rng):
@@ -32,6 +33,7 @@ def harder(name, base):
     changes = {
         "same": {},
         "focal": {},  # the camera changes, not the image
+        "centre": {},
         "blur": {"exposure": 0.04},
         "dark": {"light": 0.15, "noise": 4.0},
         "occlusion": {"occlusion": 0.5},
@@ -59,6 +61,8 @@ def true_camera(name, camera):
     """The camera that takes the images."""
     if name == "focal":
         return replace(camera, focal=camera.focal * FOCAL_ERROR)
+    if name == "centre":
+        return replace(camera, centre_shift=CENTRE_ERROR)
     return camera
 
 

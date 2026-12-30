@@ -23,13 +23,14 @@ class Camera:
     focal: float = 500.0
     offset: float = 0.10  # metres in front of the robot centre
     mount_height: float = 0.30  # metres above the floor
+    centre_shift: float = 0.0  # principal point right of the middle, pixels
 
     @property
     def matrix(self):
         """The 3x3 intrinsic matrix. Pixel centres are at integer coordinates."""
         return np.array(
             [
-                [self.focal, 0.0, (self.width - 1) / 2.0],
+                [self.focal, 0.0, (self.width - 1) / 2.0 + self.centre_shift],
                 [0.0, self.focal, (self.height - 1) / 2.0],
                 [0.0, 0.0, 1.0],
             ]
