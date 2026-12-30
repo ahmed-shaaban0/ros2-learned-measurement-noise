@@ -87,6 +87,33 @@ With random signs the errors keep their size but nothing repeats: this closes 92
 
 All treatments, conditions and metrics are in [the tables of this part](results/part2/repeated_tables.md).
 
+### Noise that adapts, and a camera that lies
+
+The second plan has two more hypotheses here. H6: scaling the predicted noise online repairs the overconfidence in darkness, but not with a wrong focal length. H7: estimating the focal scale as one more state cuts the position error with a wrong focal length by more than half, and costs less than 0.1 cm when the calibration is right. On the measurements as they are, without a gate:
+
+| Method | training: error (cm) | training: coverage (%) | darkness: error (cm) | darkness: coverage (%) | focal: error (cm) | focal: coverage (%) |
+|---|---|---|---|---|---|---|
+| Learned, fixed calibration | 0.79 | 94 | 1.07 | 79 | 11.15 | 1 |
+| Variational scale | 0.78 | 93 | 1.04 | 80 | 8.51 | 2 |
+| Window scale, residuals | 0.79 | 94 | 1.09 | 79 | 8.17 | 3 |
+| Window scale, innovations | 0.87 | 67 | 1.25 | 55 | 11.87 | 2 |
+| Focal scale as a state | 0.87 | 92 | 1.25 | 75 | 1.20 | 62 |
+| Focal scale and principal point | 0.94 | 89 | 1.33 | 75 | 1.31 | 57 |
+
+- **H6 is wrong for darkness.** The variational scale (Särkkä and Nummenmaa, 2009) covers 80 % [77, 83] there, and no setting of it, even picked on the test runs, goes above 83 %. The overconfidence comes from errors that repeat (see above), and a scale fitted to one innovation at a time does not see that. With a wrong focal length it covers 2 %, as expected.
+- **It does help in occlusion**, where some detections are grossly wrong: coverage 93 instead of 86 %, position error 0.94 instead of 1.19 cm, without a gate.
+- **H7 is half right.** With the focal scale as a state the error with a wrong focal length falls from 11.15 to 1.20 cm, and the estimated scale is 1.049 for a true 1.05. The ellipse is better but still too small (62 %). With a right calibration the state costs 0.08 cm [0.05, 0.11] in conditions like the training data and 0.18 cm [0.12, 0.24] in darkness, so the limit of 0.1 cm does not hold everywhere.
+- **The principal point** as a second state lowers the error with a shifted one from 3.93 to 1.28 cm; its ellipse covers only 55 %.
+- **A correction made after the test runs.** The first version also applied the focal scale to the heading of a marker. The test runs showed that this was wrong: the pose solver's heading does not change on average with the focal length. That version reached 2.25 cm; its results are [kept](results/part2/adaptive_first_model.json).
+
+![Position error and coverage with adapting noise and calibration states in seven conditions](docs/figures/adaptive.png)
+
+**When can the focal scale be observed?** Turning on the spot, driving towards a marker, or seeing three markers at once is enough. A robot that stands still and sees one marker learns nothing about it from the measurements; only the known start pose says something. With a wrong focal length the filter then claims a standard deviation of 0.7 % while its error is 3.0 %, so it is overconfident exactly where it cannot observe.
+
+![Standard deviation and error of the focal scale on six routes](docs/figures/observability.png)
+
+Tables of all conditions, with and without gate and range bias: [adaptive_tables.md](results/part2/adaptive_tables.md). The classical window estimate of Mehra (1970), from innovations, fails here: the bearing noise is lost in the much larger uncertainty of the pose.
+
 ## How it works
 
 ![A rendered camera image with the detected markers outlined](docs/figures/camera_view.png)
@@ -112,6 +139,9 @@ PYTHONPATH=. python scripts/measure_real_repeats.py  # second part, downloads re
 PYTHONPATH=. python scripts/measure_repeats.py  # about 10 minutes
 PYTHONPATH=. python scripts/compare_repeats.py  # about 40 minutes
 PYTHONPATH=. python scripts/make_figures_repeats.py
+PYTHONPATH=. python scripts/compare_adaptive.py  # about 90 minutes
+PYTHONPATH=. python scripts/observe_focal.py  # a few minutes
+PYTHONPATH=. python scripts/make_figures_adaptive.py
 pip install -e ".[report]"
 python scripts/build_report.py                  # paper/report.pdf
 python scripts/check_numbers.py                 # README and report against results/

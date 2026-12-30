@@ -13,157 +13,157 @@
   "still, one marker ahead": {
    "1.0": {
     "sightings": 150.0,
-    "log_focal_error": -0.00022332515917547862,
-    "log_focal_std": 0.007081834785852233,
+    "log_focal_error": -0.00027909888816931287,
+    "log_focal_std": 0.007082697713060125,
     "supported_std": 0.011794430675376121,
     "supported_std_unknown_start": 0.029997946860843002,
     "plain_position_rmse_m": 0.02367471270088603,
     "plain_coverage_95": 0.9411833333333333,
-    "focal_position_rmse_m": 0.04013718085976279,
-    "focal_coverage_95": 0.9154333333333333,
-    "log_focal_rms_error": 0.009511147234312236
+    "focal_position_rmse_m": 0.04013644697345661,
+    "focal_coverage_95": 0.915825,
+    "log_focal_rms_error": 0.009510768252026808
    },
    "1.05": {
     "sightings": 150.0,
-    "log_focal_error": -0.02580748976250285,
-    "log_focal_std": 0.006952126461293002,
+    "log_focal_error": -0.025884022371499286,
+    "log_focal_std": 0.006964880781825044,
     "supported_std": 0.011794975177261347,
     "supported_std_unknown_start": 0.029997946860848616,
     "plain_position_rmse_m": 0.18622976217610154,
     "plain_coverage_95": 0.004849999999999999,
-    "focal_position_rmse_m": 0.10623899446393947,
-    "focal_coverage_95": 0.31135833333333335,
-    "log_focal_rms_error": 0.03018415140364178
+    "focal_position_rmse_m": 0.10624770576795335,
+    "focal_coverage_95": 0.31152500000000005,
+    "log_focal_rms_error": 0.03023669910614419
    }
   },
   "still, one marker to the side": {
    "1.0": {
     "sightings": 150.0,
-    "log_focal_error": -0.0004668170545474673,
-    "log_focal_std": 0.007871675859835545,
-    "supported_std": 0.011048841611973335,
-    "supported_std_unknown_start": 0.02999751997799554,
+    "log_focal_error": -0.0008350124023271581,
+    "log_focal_std": 0.007949264371158657,
+    "supported_std": 0.012503202806620397,
+    "supported_std_unknown_start": 0.029998194236351434,
     "plain_position_rmse_m": 0.023306946449200564,
     "plain_coverage_95": 0.9505916666666667,
-    "focal_position_rmse_m": 0.039271358039602466,
-    "focal_coverage_95": 0.9314083333333333,
-    "log_focal_rms_error": 0.009492263697408923
+    "focal_position_rmse_m": 0.03924731047409766,
+    "focal_coverage_95": 0.918875,
+    "log_focal_rms_error": 0.010565385898089034
    },
    "1.05": {
     "sightings": 150.0,
-    "log_focal_error": -0.021462702861042474,
-    "log_focal_std": 0.007375120692042055,
-    "supported_std": 0.01106160531142547,
-    "supported_std_unknown_start": 0.029997519978193728,
-    "plain_position_rmse_m": 0.18185776694071606,
+    "log_focal_error": -0.02498688061065473,
+    "log_focal_std": 0.007719259217667935,
+    "supported_std": 0.012503636760922922,
+    "supported_std_unknown_start": 0.029998194236355195,
+    "plain_position_rmse_m": 0.16872671008703008,
     "plain_coverage_95": 0.004699999999999999,
-    "focal_position_rmse_m": 0.09361614845582546,
-    "focal_coverage_95": 0.4049000000000001,
-    "log_focal_rms_error": 0.026506426107527764
+    "focal_position_rmse_m": 0.09618285009622142,
+    "focal_coverage_95": 0.36239166666666667,
+    "log_focal_rms_error": 0.030116813034677312
    }
   },
   "still, three markers": {
    "1.0": {
     "sightings": 450.0,
-    "log_focal_error": -3.761602935245217e-05,
-    "log_focal_std": 0.0015519011227499364,
-    "supported_std": 0.0015656572352510272,
-    "supported_std_unknown_start": 0.0015727477336369411,
+    "log_focal_error": -5.261802515481449e-05,
+    "log_focal_std": 0.0015752130008534816,
+    "supported_std": 0.001589664287286359,
+    "supported_std_unknown_start": 0.0015970856229648447,
     "plain_position_rmse_m": 0.005613365181701897,
     "plain_coverage_95": 0.9553499999999999,
-    "focal_position_rmse_m": 0.010700075887938691,
-    "focal_coverage_95": 0.9553083333333333,
-    "log_focal_rms_error": 0.0015735773611953974
+    "focal_position_rmse_m": 0.010712840639586668,
+    "focal_coverage_95": 0.9551999999999999,
+    "log_focal_rms_error": 0.0015937064155255218
    },
    "1.05": {
     "sightings": 450.0,
-    "log_focal_error": -0.0009223616817178698,
-    "log_focal_std": 0.001614831758859406,
-    "supported_std": 0.0016374805671664511,
-    "supported_std_unknown_start": 0.0016455972696720247,
-    "plain_position_rmse_m": 0.14399582375406247,
+    "log_focal_error": -0.0009665643311323166,
+    "log_focal_std": 0.0016389426643213035,
+    "supported_std": 0.00166279747308246,
+    "supported_std_unknown_start": 0.001671295908162414,
+    "plain_position_rmse_m": 0.1439802496261045,
     "plain_coverage_95": 0.0048,
-    "focal_position_rmse_m": 0.01529764563408626,
-    "focal_coverage_95": 0.8413249999999999,
-    "log_focal_rms_error": 0.0021790828143430016
+    "focal_position_rmse_m": 0.015440176941987986,
+    "focal_coverage_95": 0.8364666666666666,
+    "log_focal_rms_error": 0.002225210446878356
    }
   },
   "turning on the spot, one marker": {
    "1.0": {
     "sightings": 150.0,
-    "log_focal_error": -0.0011843662056002222,
-    "log_focal_std": 0.0055616482976348644,
-    "supported_std": 0.005579082981497374,
-    "supported_std_unknown_start": 0.0061095845386837985,
+    "log_focal_error": -0.0015720227292951123,
+    "log_focal_std": 0.006641064550835209,
+    "supported_std": 0.006664708466552998,
+    "supported_std_unknown_start": 0.00762950207449692,
     "plain_position_rmse_m": 0.02305849790515098,
     "plain_coverage_95": 0.9691749999999999,
-    "focal_position_rmse_m": 0.03438500228024601,
-    "focal_coverage_95": 0.9611416666666667,
-    "log_focal_rms_error": 0.005445951972000629
+    "focal_position_rmse_m": 0.0360912832517275,
+    "focal_coverage_95": 0.9608083333333333,
+    "log_focal_rms_error": 0.006593857655307095
    },
    "1.05": {
     "sightings": 150.0,
-    "log_focal_error": -0.003204619493627125,
-    "log_focal_std": 0.005702601338466218,
-    "supported_std": 0.005745550088270841,
-    "supported_std_unknown_start": 0.006329548568944927,
-    "plain_position_rmse_m": 0.17587279583304394,
+    "log_focal_error": -0.0043629064595752795,
+    "log_focal_std": 0.006743370955498957,
+    "supported_std": 0.006793168068544148,
+    "supported_std_unknown_start": 0.00782280006106008,
+    "plain_position_rmse_m": 0.17532075324982543,
     "plain_coverage_95": 0.004774999999999999,
-    "focal_position_rmse_m": 0.03835467108562621,
-    "focal_coverage_95": 0.9335166666666666,
-    "log_focal_rms_error": 0.006289671630693416
+    "focal_position_rmse_m": 0.04079783583314416,
+    "focal_coverage_95": 0.9286000000000001,
+    "log_focal_rms_error": 0.0077819671810421725
    }
   },
   "driving at one marker": {
    "1.0": {
     "sightings": 150.0,
-    "log_focal_error": -0.0016374935403077296,
-    "log_focal_std": 0.007112332854840593,
+    "log_focal_error": -0.0016966459696675772,
+    "log_focal_std": 0.007116433328400669,
     "supported_std": 0.007167724878839294,
     "supported_std_unknown_start": 0.008418907352164343,
     "plain_position_rmse_m": 0.01939142056258376,
     "plain_coverage_95": 0.9524166666666667,
-    "focal_position_rmse_m": 0.030976070787904108,
-    "focal_coverage_95": 0.9519916666666666,
-    "log_focal_rms_error": 0.007667994667885114
+    "focal_position_rmse_m": 0.03097437448198667,
+    "focal_coverage_95": 0.9515416666666667,
+    "log_focal_rms_error": 0.007664123176772284
    },
    "1.05": {
     "sightings": 150.0,
-    "log_focal_error": -0.0047590710991383635,
-    "log_focal_std": 0.007185955876132504,
+    "log_focal_error": -0.004807719224519702,
+    "log_focal_std": 0.00718965267616327,
     "supported_std": 0.007192343121826237,
     "supported_std_unknown_start": 0.00844886662505688,
     "plain_position_rmse_m": 0.12985687718149255,
     "plain_coverage_95": 0.004716666666666666,
-    "focal_position_rmse_m": 0.03682836064449317,
-    "focal_coverage_95": 0.91095,
-    "log_focal_rms_error": 0.008872545511442502
+    "focal_position_rmse_m": 0.0366433673649503,
+    "focal_coverage_95": 0.9115666666666666,
+    "log_focal_rms_error": 0.008884736034009329
    }
   },
   "random route, 16 markers": {
    "1.0": {
     "sightings": 366.995,
-    "log_focal_error": 1.877279279194637e-05,
-    "log_focal_std": 0.00046924363398549674,
-    "supported_std": 0.00047132758642240516,
-    "supported_std_unknown_start": 0.0004716368519200667,
+    "log_focal_error": 1.3590460325552394e-05,
+    "log_focal_std": 0.00046970973823769435,
+    "supported_std": 0.00047180114685258114,
+    "supported_std_unknown_start": 0.00047211130492248043,
     "plain_position_rmse_m": 0.007580942557892509,
     "plain_coverage_95": 0.9621166666666666,
-    "focal_position_rmse_m": 0.009332425250229578,
-    "focal_coverage_95": 0.958125,
-    "log_focal_rms_error": 0.00043089435095320565
+    "focal_position_rmse_m": 0.009362016140720035,
+    "focal_coverage_95": 0.9571416666666667,
+    "log_focal_rms_error": 0.0004360418480472689
    },
    "1.05": {
     "sightings": 366.995,
-    "log_focal_error": -4.7589533068746955e-05,
-    "log_focal_std": 0.0004652707953511448,
-    "supported_std": 0.0004676365072915189,
-    "supported_std_unknown_start": 0.000467942565739239,
-    "plain_position_rmse_m": 0.13564391111148386,
-    "plain_coverage_95": 0.005933333333333333,
-    "focal_position_rmse_m": 0.011225349160200983,
-    "focal_coverage_95": 0.9346166666666668,
-    "log_focal_rms_error": 0.0004612636909595184
+    "log_focal_error": -5.260864666374824e-05,
+    "log_focal_std": 0.00046555794669800364,
+    "supported_std": 0.0004679244991335084,
+    "supported_std_unknown_start": 0.00046823076436919964,
+    "plain_position_rmse_m": 0.13572730630333246,
+    "plain_coverage_95": 0.005883333333333334,
+    "focal_position_rmse_m": 0.011313463840965715,
+    "focal_coverage_95": 0.9338166666666667,
+    "log_focal_rms_error": 0.00046651347475635825
    }
   }
  }

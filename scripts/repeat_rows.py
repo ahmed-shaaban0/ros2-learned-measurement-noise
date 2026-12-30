@@ -16,6 +16,7 @@ import multiprocessing
 import sys
 from concurrent.futures import ProcessPoolExecutor
 
+import compare_adaptive
 import cv2
 import numpy as np
 from common import ROOT
@@ -45,6 +46,11 @@ def second_part(condition, seed):
     return treat_run(condition, seed, record_condition(condition, seed))
 
 
+def adaptive(condition, seed):
+    """Rows of results/part2/adaptive_runs.csv.gz for one run."""
+    return compare_adaptive.treat_run(condition, seed, record_condition(condition, seed))
+
+
 PARTS = {
     "experiments.csv": (
         first_part,
@@ -52,6 +58,11 @@ PARTS = {
         METRICS,
     ),
     "part2/repeated_runs.csv.gz": (second_part, KEYS, ALL_METRICS),
+    "part2/adaptive_runs.csv.gz": (
+        adaptive,
+        compare_adaptive.KEYS,
+        compare_adaptive.ALL_METRICS,
+    ),
 }
 
 

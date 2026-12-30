@@ -12,11 +12,13 @@ import csv
 import gzip
 import io
 import json
+import math
 import re
 
 import numpy as np
 from build_report import ROOT, build
 from make_figures import CONDITIONS, table
+from make_figures_adaptive import readme_table as adaptive_table
 from make_figures_repeats import INPUTS, readme_table
 
 from markerloc import conditions, simulate
@@ -33,6 +35,7 @@ def load(name):
 SUMMARY = load("summary.json")
 TRAINING = load("training.json")
 REPEATED = load("part2/repeated_summary.json")
+ADAPTIVE = load("part2/adaptive_summary.json")
 
 
 def value(condition, method, metric):
@@ -104,6 +107,60 @@ def repeat_claims():
         f"{cover('mix', f'raw/{gated}')} % in the mix",
         f"as well {cover('occlusion', f'corrected/{gated}')} % and "
         f"{cover('mix', f'corrected/{gated}')} %",
+    ]
+
+
+def adaptive_claims():
+    """The section of the README about adapting and calibrating."""
+    hindsight = load("part2/adaptive_hindsight.json")
+    first = load("part2/adaptive_first_model.json")
+    routes = load("part2/observability.json")["routes"]
+
+    def ran(condition, treatment, metric):
+        return ADAPTIVE[condition]["methods"][f"raw/{treatment}/0"][metric]
+
+    def cover(condition, treatment):
+        return f"{100 * ran(condition, treatment, 'coverage_95')[0]:.0f}"
+
+    def error(condition, treatment):
+        return f"{100 * ran(condition, treatment, 'position_rmse_m')[0]:.2f}"
+
+    def cost(condition):
+        part = ADAPTIVE[condition]["minus_independent"]["raw/focal/0"]
+        mean, low, high = (100 * v for v in part["position_rmse_m"])
+        return f"{mean:.2f} cm [{low:.2f}, {high:.2f}]"
+
+    mean, low, high = (100 * v for v in ran("dark", "variational", "coverage_95"))
+    best = max(
+        v["coverage_95"][0]
+        for k, v in hindsight["dark"].items()
+        if k.startswith("variational/")
+    )
+    scale = math.exp(ADAPTIVE["focal"]["ends"]["raw/focal/0"]["log_focal"][0])
+    before = first["conditions"]["focal"]["raw/focal/0"]["position_rmse_m"][0]
+    still = routes["still, one marker ahead"][str(conditions.FOCAL_ERROR)]
+    return [
+        "costs less than 0.1 cm",
+        "the limit of 0.1 cm",
+        f"covers {mean:.0f} % [{low:.0f}, {high:.0f}] there",
+        f"goes above {100 * best:.0f} %",
+        f"it covers {cover('focal', 'variational')} %",
+        f"coverage {cover('occlusion', 'variational')} instead of "
+        f"{cover('occlusion', 'independent')} %",
+        f"position error {error('occlusion', 'variational')} instead of "
+        f"{error('occlusion', 'independent')} cm",
+        f"from {error('focal', 'independent')} to {error('focal', 'focal')} cm",
+        f"{scale:.3f} for a true {conditions.FOCAL_ERROR}",
+        f"still too small ({cover('focal', 'focal')} %)",
+        f"costs {cost('same')} in conditions",
+        f"and {cost('dark')} in darkness",
+        f"from {error('centre', 'independent')} to {error('centre', 'calibration')} cm",
+        f"covers only {cover('centre', 'calibration')} %",
+        f"reached {100 * before:.2f} cm",
+        f"standard deviation of {100 * still['log_focal_std']:.1f} % while its error "
+        f"is {100 * still['log_focal_rms_error']:.1f} %",
+        "(Särkkä and Nummenmaa, 2009)",
+        "Mehra (1970)",
     ]
 
 
@@ -252,10 +309,15 @@ def check_readme():
     if expected not in text:
         problems.append("README.md: table of repeated errors differs from the results")
     text = text.replace(expected, "")
+    expected = adaptive_table(ADAPTIVE)
+    if expected not in text:
+        problems.append("README.md: table of adapting differs from the results")
+    text = text.replace(expected, "")
     text = re.sub(r"```.*?```", " ", text, flags=re.DOTALL)  # commands
     text = re.sub(r"\]\([^)]*\)", "]", text)  # link targets
-    text = re.sub(r"\bH[1-5]\b", "H", text)
-    return problems + leftover(text, readme_claims() + repeat_claims(), "README.md")
+    text = re.sub(r"\bH[1-7]\b", "H", text)
+    claims = readme_claims() + repeat_claims() + adaptive_claims()
+    return problems + leftover(text, claims, "README.md")
 
 
 def check_report():
@@ -289,23 +351,25 @@ def check_summary():
     return problems
 
 
-def check_repeated_summary():
-    """The means in repeated_summary.json are those of the single runs."""
-    data = gzip.decompress((ROOT / "results/part2/repeated_runs.csv.gz").read_bytes())
+def check_part2(rows_file, summary):
+    """The means in a summary of the second part are those of the single runs."""
+    data = gzip.decompress((ROOT / "results/part2" / rows_file).read_bytes())
     values = {}
     for r in csv.DictReader(io.StringIO(data.decode())):
         method = f"{r['input']}/{r['treatment']}/{r['gate']}"
         values.setdefault((r["condition"], method), []).append(r)
     problems = []
     for (condition, method), rows in values.items():
-        for metric, stored in REPEATED[condition]["methods"][method].items():
+        for metric, stored in summary[condition]["methods"][method].items():
             if not np.isclose(np.mean([float(r[metric]) for r in rows]), stored[0]):
-                problems.append(f"repeated_summary.json: {condition} {method} {metric}")
+                problems.append(f"{rows_file}: {condition} {method} {metric}")
     return problems
 
 
 def check():
-    return check_summary() + check_repeated_summary() + check_readme() + check_report()
+    means = check_part2("repeated_runs.csv.gz", REPEATED)
+    means += check_part2("adaptive_runs.csv.gz", ADAPTIVE)
+    return check_summary() + means + check_readme() + check_report()
 
 
 if __name__ == "__main__":

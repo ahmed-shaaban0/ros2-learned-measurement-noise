@@ -6,7 +6,11 @@ over the assumed focal length. Both are constant states next to the pose.
 
 A camera with these errors sees a point that is `ahead` metres in front of it
 and `left` metres to the left as if it were at ahead / scale and
-left - shift * ahead / scale. The marker's normal follows the same linear map.
+left - shift * ahead / scale.
+
+The relative heading follows the shift part of that map only. The pose solver
+fits a rigid square, and the heading it finds does not change on average with a
+wrong focal length (checked against rendered images in the tests).
 """
 
 import numpy as np
@@ -35,12 +39,10 @@ def distort(z, log_scale, shift):
     d_bearing = (ahead * d_left - left * d_ahead) / squared
 
     a = np.sin(heading)
-    b = k * np.cos(heading) + shift * np.sin(heading)
+    b = np.cos(heading) + shift * np.sin(heading)
     # Of (a, b) by (heading, log_scale, shift).
     d_a = np.array([np.cos(heading), 0.0, 0.0])
-    d_b = np.array(
-        [-k * np.sin(heading) + shift * np.cos(heading), k * np.cos(heading), a]
-    )
+    d_b = np.array([-np.sin(heading) + shift * np.cos(heading), 0.0, a])
     d_heading = (b * d_a - a * d_b) / (a**2 + b**2)
 
     seen = np.array([np.sqrt(squared), np.arctan2(left, ahead), np.arctan2(a, b)])

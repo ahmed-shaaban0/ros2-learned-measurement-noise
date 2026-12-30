@@ -64,3 +64,17 @@
 - Real recordings, robots 1 and 3, recordings 1 to 3 only: range errors belong to the landmark (0.60 after 2 to 5 cm of travel, different landmarks 0.02), bearing errors are partly shared by all landmarks, which points to the heading or the clock. Six runs, so the intervals are rough. In recording 1 the places of landmarks 11 and 17 are exchanged; this made almost all range errors above 1 m.
 - Checks: 3,300 rows that both parts have in common agree. `scripts/repeat_rows.py` drew five runs from each of the two result files and recorded them again: 900 rows, none differs.
 - Open: a filter with one shared range bias as a state was not tried (the focal scale of milestone 6 is close to it). The bias of the detector could also be removed at its source.
+
+## 2026-12-30
+
+### Milestone 6: adapting and calibrating
+
+- `markerloc/adapt.py`: variational Bayes scale of the learned noise, and the window estimate from innovations and from residuals. `markerloc/calibrate.py`: focal scale and principal point as filter states. New test condition `centre` (principal point 10 pixels off).
+- Settings from development runs: no forgetting for the variational filter on raw input, windows of 1000 (innovations) and 100 (residuals).
+- H6 wrong for darkness: coverage 80 % against 79 % of the plain filter, best setting in hindsight 83 %. Occlusion without gate: 93 against 86 %. Wrong focal length: 2 %, as expected.
+- H7 half right: 11.15 to 1.20 cm with a wrong focal length; with a right one the cost is 0.08 [0.05, 0.11] cm as in training and 0.18 cm in darkness.
+- Two faults found. The calibration filter lost the symmetry of its covariance when the robot stood still and could jump by metres; fixed, with a test. The focal scale was also applied to marker headings; fixed after the first test runs (2.25 cm and 26 % coverage before, 1.20 cm and 62 % after).
+- The innovation-based estimate cannot see the bearing noise, also where the filter's model is exactly right.
+- Observability: one marker seen while standing still gives nothing about the focal scale beyond the start pose, and the filter claims 0.7 % standard deviation with 3.0 % error.
+- Checks: 6,000 plain-filter rows agree with those of milestone 5; `scripts/repeat_rows.py` (seed 6) recomputed 1,048 rows of three result files, none differs.
+- Open: why the ellipse with the estimated focal scale covers only 62 % (range bias and repeated errors are the likely parts, not separated); an observability-consistent filter for the standing case; calibration states together with the repeated-error treatments.

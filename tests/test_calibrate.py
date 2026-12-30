@@ -93,3 +93,20 @@ def test_covariance_stays_valid_while_standing_still():
         np.testing.assert_array_equal(kalman.full, kalman.full.T)
         assert np.linalg.eigvalsh(kalman.full)[0] > -1e-12
     assert np.hypot(*kalman.pose[:2]) < 0.5
+
+
+def test_a_wrong_focal_length_leaves_the_solved_heading():
+    assumed = Camera()
+    true = replace(assumed, focal=1.05 * assumed.focal)
+    signed = []
+    for seed in range(4):
+        world = make_world(seed, 20)
+        markers = {m.id: m for m in world.room.markers}
+        for step in list(world.image_seeds)[::4]:
+            image = camera_image(world, step, Condition(), true)
+            for d in detect(image, assumed, set(markers)):
+                z = measure(world.poses[step], markers[d.id], assumed.offset)
+                modelled = distort(z, np.log(1.05), 0.0)[0]
+                signed.append(wrap(d.z - modelled)[2] * np.sign(np.sin(z[2])))
+    assert len(signed) > 100
+    assert abs(np.median(signed)) < 0.008
