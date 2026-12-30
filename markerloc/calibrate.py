@@ -115,5 +115,7 @@ class CalibrationFilter:
         self.state = self.state + gain @ innovation
         self.state[2] = wrap(self.state[2])
         keep = np.eye(5) - gain @ h
-        self.full = keep @ self.full @ keep.T + gain @ noise @ gain.T
+        full = keep @ self.full @ keep.T + gain @ noise @ gain.T
+        # Without this, rounding builds up while the robot stands still.
+        self.full = (full + full.T) / 2.0
         return True

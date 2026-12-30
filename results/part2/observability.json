@@ -1,0 +1,170 @@
+{
+ "settings": {
+  "seconds": 30.0,
+  "trials": 200,
+  "noise_std": [
+   0.02,
+   0.0005,
+   0.05
+  ],
+  "focal_std": 0.03
+ },
+ "routes": {
+  "still, one marker ahead": {
+   "1.0": {
+    "sightings": 150.0,
+    "log_focal_error": -0.00022332515917547862,
+    "log_focal_std": 0.007081834785852233,
+    "supported_std": 0.011794430675376121,
+    "supported_std_unknown_start": 0.029997946860843002,
+    "plain_position_rmse_m": 0.02367471270088603,
+    "plain_coverage_95": 0.9411833333333333,
+    "focal_position_rmse_m": 0.04013718085976279,
+    "focal_coverage_95": 0.9154333333333333,
+    "log_focal_rms_error": 0.009511147234312236
+   },
+   "1.05": {
+    "sightings": 150.0,
+    "log_focal_error": -0.02580748976250285,
+    "log_focal_std": 0.006952126461293002,
+    "supported_std": 0.011794975177261347,
+    "supported_std_unknown_start": 0.029997946860848616,
+    "plain_position_rmse_m": 0.18622976217610154,
+    "plain_coverage_95": 0.004849999999999999,
+    "focal_position_rmse_m": 0.10623899446393947,
+    "focal_coverage_95": 0.31135833333333335,
+    "log_focal_rms_error": 0.03018415140364178
+   }
+  },
+  "still, one marker to the side": {
+   "1.0": {
+    "sightings": 150.0,
+    "log_focal_error": -0.0004668170545474673,
+    "log_focal_std": 0.007871675859835545,
+    "supported_std": 0.011048841611973335,
+    "supported_std_unknown_start": 0.02999751997799554,
+    "plain_position_rmse_m": 0.023306946449200564,
+    "plain_coverage_95": 0.9505916666666667,
+    "focal_position_rmse_m": 0.039271358039602466,
+    "focal_coverage_95": 0.9314083333333333,
+    "log_focal_rms_error": 0.009492263697408923
+   },
+   "1.05": {
+    "sightings": 150.0,
+    "log_focal_error": -0.021462702861042474,
+    "log_focal_std": 0.007375120692042055,
+    "supported_std": 0.01106160531142547,
+    "supported_std_unknown_start": 0.029997519978193728,
+    "plain_position_rmse_m": 0.18185776694071606,
+    "plain_coverage_95": 0.004699999999999999,
+    "focal_position_rmse_m": 0.09361614845582546,
+    "focal_coverage_95": 0.4049000000000001,
+    "log_focal_rms_error": 0.026506426107527764
+   }
+  },
+  "still, three markers": {
+   "1.0": {
+    "sightings": 450.0,
+    "log_focal_error": -3.761602935245217e-05,
+    "log_focal_std": 0.0015519011227499364,
+    "supported_std": 0.0015656572352510272,
+    "supported_std_unknown_start": 0.0015727477336369411,
+    "plain_position_rmse_m": 0.005613365181701897,
+    "plain_coverage_95": 0.9553499999999999,
+    "focal_position_rmse_m": 0.010700075887938691,
+    "focal_coverage_95": 0.9553083333333333,
+    "log_focal_rms_error": 0.0015735773611953974
+   },
+   "1.05": {
+    "sightings": 450.0,
+    "log_focal_error": -0.0009223616817178698,
+    "log_focal_std": 0.001614831758859406,
+    "supported_std": 0.0016374805671664511,
+    "supported_std_unknown_start": 0.0016455972696720247,
+    "plain_position_rmse_m": 0.14399582375406247,
+    "plain_coverage_95": 0.0048,
+    "focal_position_rmse_m": 0.01529764563408626,
+    "focal_coverage_95": 0.8413249999999999,
+    "log_focal_rms_error": 0.0021790828143430016
+   }
+  },
+  "turning on the spot, one marker": {
+   "1.0": {
+    "sightings": 150.0,
+    "log_focal_error": -0.0011843662056002222,
+    "log_focal_std": 0.0055616482976348644,
+    "supported_std": 0.005579082981497374,
+    "supported_std_unknown_start": 0.0061095845386837985,
+    "plain_position_rmse_m": 0.02305849790515098,
+    "plain_coverage_95": 0.9691749999999999,
+    "focal_position_rmse_m": 0.03438500228024601,
+    "focal_coverage_95": 0.9611416666666667,
+    "log_focal_rms_error": 0.005445951972000629
+   },
+   "1.05": {
+    "sightings": 150.0,
+    "log_focal_error": -0.003204619493627125,
+    "log_focal_std": 0.005702601338466218,
+    "supported_std": 0.005745550088270841,
+    "supported_std_unknown_start": 0.006329548568944927,
+    "plain_position_rmse_m": 0.17587279583304394,
+    "plain_coverage_95": 0.004774999999999999,
+    "focal_position_rmse_m": 0.03835467108562621,
+    "focal_coverage_95": 0.9335166666666666,
+    "log_focal_rms_error": 0.006289671630693416
+   }
+  },
+  "driving at one marker": {
+   "1.0": {
+    "sightings": 150.0,
+    "log_focal_error": -0.0016374935403077296,
+    "log_focal_std": 0.007112332854840593,
+    "supported_std": 0.007167724878839294,
+    "supported_std_unknown_start": 0.008418907352164343,
+    "plain_position_rmse_m": 0.01939142056258376,
+    "plain_coverage_95": 0.9524166666666667,
+    "focal_position_rmse_m": 0.030976070787904108,
+    "focal_coverage_95": 0.9519916666666666,
+    "log_focal_rms_error": 0.007667994667885114
+   },
+   "1.05": {
+    "sightings": 150.0,
+    "log_focal_error": -0.0047590710991383635,
+    "log_focal_std": 0.007185955876132504,
+    "supported_std": 0.007192343121826237,
+    "supported_std_unknown_start": 0.00844886662505688,
+    "plain_position_rmse_m": 0.12985687718149255,
+    "plain_coverage_95": 0.004716666666666666,
+    "focal_position_rmse_m": 0.03682836064449317,
+    "focal_coverage_95": 0.91095,
+    "log_focal_rms_error": 0.008872545511442502
+   }
+  },
+  "random route, 16 markers": {
+   "1.0": {
+    "sightings": 366.995,
+    "log_focal_error": 1.877279279194637e-05,
+    "log_focal_std": 0.00046924363398549674,
+    "supported_std": 0.00047132758642240516,
+    "supported_std_unknown_start": 0.0004716368519200667,
+    "plain_position_rmse_m": 0.007580942557892509,
+    "plain_coverage_95": 0.9621166666666666,
+    "focal_position_rmse_m": 0.009332425250229578,
+    "focal_coverage_95": 0.958125,
+    "log_focal_rms_error": 0.00043089435095320565
+   },
+   "1.05": {
+    "sightings": 366.995,
+    "log_focal_error": -4.7589533068746955e-05,
+    "log_focal_std": 0.0004652707953511448,
+    "supported_std": 0.0004676365072915189,
+    "supported_std_unknown_start": 0.000467942565739239,
+    "plain_position_rmse_m": 0.13564391111148386,
+    "plain_coverage_95": 0.005933333333333333,
+    "focal_position_rmse_m": 0.011225349160200983,
+    "focal_coverage_95": 0.9346166666666668,
+    "log_focal_rms_error": 0.0004612636909595184
+   }
+  }
+ }
+}

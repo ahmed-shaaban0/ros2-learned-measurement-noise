@@ -8,6 +8,7 @@ from markerloc.ekf import KalmanFilter, measure
 from markerloc.geometry import Camera, wrap
 from markerloc.render import Condition
 from markerloc.simulate import camera_image, make_world, metrics, record, run_filter
+from markerloc.world import Marker
 
 
 def test_distortion_jacobians_against_finite_differences():
@@ -75,3 +76,20 @@ def test_a_wrong_focal_length_and_centre_are_found():
     assert abs(filters[0].state[3] - np.log(1.05)) < 0.01
     assert abs(filters[0].state[4] - 0.02) < 0.005
     assert calibrated["position_rmse_m"] < 0.5 * plain["position_rmse_m"]
+
+
+def test_covariance_stays_valid_while_standing_still():
+    # One marker to the side: nothing separates the focal scale from the range.
+    marker = Marker(0, 3.76, 1.37, 0.3, 0.35 - np.pi)
+    noise_std = np.array([0.02, 0.0005, 0.05])
+    rng = np.random.default_rng(48)
+    kalman = CalibrationFilter(
+        np.zeros(3), np.eye(3) * 0.05**2, 0.3, 4e-4, 0.1, focal_std=0.03
+    )
+    for _ in range(600):
+        kalman.predict(0.0, 0.0)
+        z = measure(np.array([0.05, -0.08, 0.02]), marker, 0.1)
+        kalman.update(z + rng.normal(0.0, noise_std), marker, np.diag(noise_std**2))
+        np.testing.assert_array_equal(kalman.full, kalman.full.T)
+        assert np.linalg.eigvalsh(kalman.full)[0] > -1e-12
+    assert np.hypot(*kalman.pose[:2]) < 0.5
